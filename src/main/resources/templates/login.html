@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Entrar · Home App</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <header class="auth-card__header">
+      <div class="brand-mark" aria-hidden="true">HA</div>
+      <h1>Home App</h1>
+      <p>Organização financeira do imóvel</p>
+    </header>
+
+    <div class="alert alert--error" role="alert" th:if="${param.error}">E-mail ou senha inválidos.</div>
+    <div class="alert alert--info" th:if="${param.saiu}">Você saiu da sua conta.</div>
+    <div class="alert alert--success" th:if="${param.criado}">Administrador criado. Entre com seus dados.</div>
+
+    <form class="form" th:action="@{/login}" method="post">
+      <div class="field">
+        <label for="username">E-mail</label>
+        <input id="username" name="username" type="email" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn--primary" type="submit">Entrar</button>
+    </form>
+  </main>
+</body>
+</html>
