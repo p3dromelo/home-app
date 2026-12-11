@@ -1,0 +1,6 @@
+/* Tamanhos e cor dos ícones. A cor vem do texto ao redor (currentColor). */
+.icon { width: 24px; height: 24px; flex: none; vertical-align: -0.2em; }
+.icon-sm { width: 18px; height: 18px; }
+.icon-lg { width: 32px; height: 32px; }
+.icon-accent { color: var(--accent); }
+.icon-muted { color: var(--text-secondary); }

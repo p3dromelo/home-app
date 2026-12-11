@@ -1,47 +1,42 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <title>Primeiro acesso · Home App</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('Primeiro acesso')}"></head>
 <body class="auth-page">
-  <main class="auth-card">
-    <header class="auth-card__header">
-      <div class="brand-mark" aria-hidden="true">HA</div>
-      <h1>Primeiro acesso</h1>
-      <p>Crie o administrador do sistema</p>
-    </header>
+<main class="auth-card">
+  <header class="auth-card__header">
+    <img src="/img/favicon.svg" alt="">
+    <h1>Primeiro acesso</h1>
+    <p>Crie o administrador do sistema</p>
+  </header>
 
-    <div class="alert alert--error" role="alert"
-         th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+  <div class="card">
+    <form class="auth-form" th:action="@{/primeiro-acesso}" th:object="${form}" method="post">
+      <div class="alert alert-error" role="alert" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
 
-    <form class="form" th:action="@{/primeiro-acesso}" th:object="${form}" method="post">
       <div class="field">
         <label for="nome">Nome</label>
         <input id="nome" type="text" autocomplete="name" th:field="*{nome}">
-        <p class="field__error" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+        <span class="field__error" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></span>
       </div>
       <div class="field">
         <label for="email">E-mail</label>
         <input id="email" type="email" autocomplete="username" th:field="*{email}">
-        <p class="field__error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+        <span class="field__error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
       </div>
       <div class="field">
         <label for="senha">Senha</label>
         <input id="senha" type="password" autocomplete="new-password" th:field="*{senha}">
-        <p class="field__hint">Mínimo de 8 caracteres.</p>
-        <p class="field__error" th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}"></p>
+        <span class="field__hint">Mínimo de 8 caracteres.</span>
+        <span class="field__error" th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}"></span>
       </div>
       <div class="field">
         <label for="confirmarSenha">Confirmar senha</label>
         <input id="confirmarSenha" type="password" autocomplete="new-password" th:field="*{confirmarSenha}">
-        <p class="field__error" th:if="${#fields.hasErrors('confirmarSenha')}" th:errors="*{confirmarSenha}"></p>
+        <span class="field__error" th:if="${#fields.hasErrors('confirmarSenha')}" th:errors="*{confirmarSenha}"></span>
       </div>
-      <button class="btn btn--primary" type="submit">Criar administrador</button>
+      <button class="btn btn-primary" type="submit">Criar administrador</button>
     </form>
-  </main>
+  </div>
+</main>
 </body>
 </html>

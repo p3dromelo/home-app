@@ -4,8 +4,6 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import org.springframework.cglib.core.Local;
-
 @Entity
 @Table(name = "regra_pagamento")
 public class RegraPagamento {

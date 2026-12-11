@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Imóveis')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('imoveis')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Imóveis</h1>
+      <p>Cadastre e acompanhe os valores de cada imóvel.</p>
+    </div>
+    <break></break>
+    <a class="btn btn-primary" th:href="@{/imoveis/novo}">
+      <svg class="icon icon-sm"><use href="/img/sprite.svg#i-mais"/></svg>
+      Novo imóvel
+    </a>
+  </header>
+
+  <div class="alert alert-ok" role="status" th:if="${param.salvo}">Imóvel salvo.</div>
+
+  <div class="card empty" th:if="${#lists.isEmpty(imoveis)}">
+    <svg class="icon"><use href="/img/sprite.svg#i-imovel-novo"/></svg>
+    <p>Nenhum imóvel cadastrado. Comece pelo valor total e pelo ato.</p>
+  </div>
+
+  <div class="card-grid" th:unless="${#lists.isEmpty(imoveis)}">
+    <article class="card imovel-card" th:each="i : ${imoveis}">
+      <div>
+        <h2 th:text="${i.nome}">Apto Torre B</h2>
+        <p class="imovel-card__sub">
+          <span th:if="${i.andar != null}" th:text="'Andar ' + ${i.andar}"></span><span
+                th:if="${i.andar != null and i.numeroUnidade != null}">, </span><span
+                th:if="${i.numeroUnidade != null}" th:text="'unidade ' + ${i.numeroUnidade}"></span>
+        </p>
+      </div>
+      <dl>
+        <dt>Valor total</dt>
+        <dd th:text="'R$ ' + ${#numbers.formatDecimal(i.valorTotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+        <dt>Financiado</dt>
+        <dd th:text="'R$ ' + ${#numbers.formatDecimal(i.valorFinanciado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+        <dt>Obra</dt>
+        <dd th:text="${#numbers.formatDecimal(i.percentualObra, 1, 'POINT', 0, 'COMMA')} + '%'">0%</dd>
+      </dl>
+      <div class="progress" role="progressbar" aria-label="Evolução da obra"
+           th:attr="aria-valuenow=${i.percentualObra}" aria-valuemin="0" aria-valuemax="100">
+        <span th:style="'width:' + ${i.percentualObra} + '%'"></span>
+      </div>
+      <div class="imovel-card__foot">
+        <a class="btn" th:href="@{/imoveis/{id}/editar(id=${i.id})}">
+          <svg class="icon icon-sm"><use href="/img/sprite.svg#i-editar"/></svg>
+          Editar
+        </a>
+      </div>
+    </article>
+  </div>
+</main>
+</body>
+</html>

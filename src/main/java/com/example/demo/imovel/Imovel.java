@@ -7,9 +7,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.hibernate.type.descriptor.java.LocalDateJavaType;
-import org.springframework.cglib.core.Local;
-
 @Entity
 @Table(name = "imovel")
 public class Imovel {
@@ -19,7 +16,7 @@ public class Imovel {
     private Long id;
 
     @Column(nullable = false, length = 120)
-    private  String nome;
+    private String nome;
 
     @Column(length = 150)
     private String empreendimento;
@@ -47,16 +44,35 @@ public class Imovel {
     private BigDecimal percentualObra = BigDecimal.ZERO;
 
     private BigDecimal taxaJurosObraMensal;
-    
-    @Column(nullable = false)
-    private  boolean possuiTaxaEntrega;
 
-    private  BigDecimal valorTaxaEntrega;
+    @Column(nullable = false)
+    private boolean possuiTaxaEntrega;
+
+    private BigDecimal valorTaxaEntrega;
 
     private LocalDate dataTaxaEntrega;
 
     @Column(length = 1000)
     private String observacoes;
+
+    // Resumo contratual (V3)
+    private BigDecimal valorAto;
+
+    private LocalDate dataAto;
+
+    private BigDecimal valorMensal;
+
+    private LocalDate mensaisAte;
+
+    @Column(nullable = false)
+    private boolean possuiAnuais;
+
+    private BigDecimal valorAnual;
+
+    private Integer mesAnual;
+
+    @Column(nullable = false)
+    private boolean cobraEvolucaoObra;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime criadoEm;
@@ -64,7 +80,7 @@ public class Imovel {
     @Column(nullable = false)
     private LocalDateTime atualizadoEm;
 
-        @OneToMany(mappedBy = "imovel", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "imovel", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RegraPagamento> regras = new ArrayList<>();
 
     @PrePersist
@@ -130,10 +146,32 @@ public class Imovel {
     public String getObservacoes() { return observacoes; }
     public void setObservacoes(String observacoes) { this.observacoes = observacoes; }
 
+    public BigDecimal getValorAto() { return valorAto; }
+    public void setValorAto(BigDecimal valorAto) { this.valorAto = valorAto; }
+
+    public LocalDate getDataAto() { return dataAto; }
+    public void setDataAto(LocalDate dataAto) { this.dataAto = dataAto; }
+
+    public BigDecimal getValorMensal() { return valorMensal; }
+    public void setValorMensal(BigDecimal valorMensal) { this.valorMensal = valorMensal; }
+
+    public LocalDate getMensaisAte() { return mensaisAte; }
+    public void setMensaisAte(LocalDate mensaisAte) { this.mensaisAte = mensaisAte; }
+
+    public boolean isPossuiAnuais() { return possuiAnuais; }
+    public void setPossuiAnuais(boolean possuiAnuais) { this.possuiAnuais = possuiAnuais; }
+
+    public BigDecimal getValorAnual() { return valorAnual; }
+    public void setValorAnual(BigDecimal valorAnual) { this.valorAnual = valorAnual; }
+
+    public Integer getMesAnual() { return mesAnual; }
+    public void setMesAnual(Integer mesAnual) { this.mesAnual = mesAnual; }
+
+    public boolean isCobraEvolucaoObra() { return cobraEvolucaoObra; }
+    public void setCobraEvolucaoObra(boolean c) { this.cobraEvolucaoObra = c; }
+
     public LocalDateTime getCriadoEm() { return criadoEm; }
     public LocalDateTime getAtualizadoEm() { return atualizadoEm; }
 
     public List<RegraPagamento> getRegras() { return regras; }
-
-    
 }

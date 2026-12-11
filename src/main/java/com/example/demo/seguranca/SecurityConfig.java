@@ -20,12 +20,12 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/primeiro-acesso", "/actuator/health",
-                 "/css/**", "/js/**", "/images/**").permitAll()
+                                 "/css/**", "/js/**", "/img/**").permitAll()
                 .requestMatchers("/usuarios/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/login")
-                .defaultSuccessUrl("/", true)
+                .defaultSuccessUrl("/imoveis", true)
                 .permitAll())
             .logout(logout -> logout
                 .logoutSuccessUrl("/login?saiu")

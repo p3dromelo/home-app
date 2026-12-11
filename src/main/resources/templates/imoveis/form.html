@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cadastro de imóvel')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar(${menu})}"></nav>
+
+<main class="page">
+    <header class="page-header">
+        <div>
+            <h1 th:text="${form.id == null} ? 'Novo imóvel' : 'Editar imóvel'">Novo Imóvel</h1>
+            <p>Os valores podem ser editados depois, com backup.</p>
+        </div>
+    </header>
+
+    <ol class="stepper" aria-label="Etapas do Cadastro">
+        <li class="step is-current" aria-current="step">1 Dados</li>
+        <li class="step">2 Financeiro</li>
+        <li class="step">3 Evolução de Obra</li>
+        <li class="step">4 Fotos</li>
+    </ol>
+
+    <form class="imovel-form"
+        th:action="${form.id == null} ? @{/imoveis} : @{/imoveis/{id=${form.id}}}"
+        th:object="${form}" method="post" novalidate>
+    
+    <div class="alert alert-error" role="alert" th:if="${#fields.hasErrors('*')}">
+        Revise os campos destacados antes de salvar.
+    </div>
+
+    <div class="form-columns">
+        <div>
+            <section class="form-block">
+                <h2>Identificação</h2>
+                <div class="grid-3">
+                    <label for="nome">Nome do Imóvel</label>
+                    <input type="text" id="nome" th:field="*{nome}" autocomplete="off">
+                    <span class="field__error" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></span>
+                </div>
+                <div class="field">
+                    <label for="andar">Andar</label>
+                    <input type="number" id="andar" th:field="*{andar}" min="0" max="200" inputmode="numeric">
+                    <span class="field__error" th:if="${#fields.hasErrors('andar')}" th:errors="*{andar}"></span>
+                </div>
+                <div class="field">
+                    <label for="numeroUnidade">Número</label>
+                    <input type="number" id="numeroUnidade" th:field="*{numeroUnidade}" autocomplete="off">
+                    <span class="field__error" th:if="${#fields.hasErrors('numeroUnidade')}" th:errors="*{numeroUnidade}"></span>
+                </div>
+            </div>
+            </section>
+
+             <section class="form-block">
+          <h2>Valores</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="valorTotal">Valor total</label>
+              <div class="input-money"><span>R$</span>
+                <input type="text" id="valorTotal" th:field="*{valorTotal}" inputmode="decimal" placeholder="0,00">
+              </div>
+              <span class="field__error" th:if="${#fields.hasErrors('valorTotal')}" th:errors="*{valorTotal}"></span>
+            </div>
+            <div class="field">
+              <label for="valorFinanciado">Valor financiado</label>
+              <div class="input-money"><span>R$</span>
+                <input type="text" id="valorFinanciado" th:field="*{valorFinanciado}" inputmode="decimal" placeholder="0,00">
+              </div>
+              <span class="field__error" th:if="${#fields.hasErrors('valorFinanciado')}" th:errors="*{valorFinanciado}"></span>
+            </div>
+            <div class="field">
+              <label for="valorAto">Valor do ato</label>
+              <div class="input-money"><span>R$</span>
+                <input type="text" id="valorAto" th:field="*{valorAto}" inputmode="decimal" placeholder="0,00">
+              </div>
+              <span class="field__error" th:if="${#fields.hasErrors('valorAto')}" th:errors="*{valorAto}"></span>
+            </div>
+            <div class="field">
+              <label for="dataAto">Data do ato</label>
+              <input type="date" id="dataAto" th:field="*{dataAto}">
+              <span class="field__error" th:if="${#fields.hasErrors('dataAto')}" th:errors="*{dataAto}"></span>
+            </div>
+            <div class="field">
+              <label for="valorMensal">Valor mensal</label>
+              <div class="input-money"><span>R$</span>
+                <input type="text" id="valorMensal" th:field="*{valorMensal}" inputmode="decimal" placeholder="0,00">
+              </div>
+              <span class="field__error" th:if="${#fields.hasErrors('valorMensal')}" th:errors="*{valorMensal}"></span>
+            </div>
+            <div class="field">
+              <label for="mensaisAte">Mensais até</label>
+              <input type="month" id="mensaisAte" th:field="*{mensaisAte}">
+              <span class="field__error" th:if="${#fields.hasErrors('mensaisAte')}" th:errors="*{mensaisAte}"></span>
+            </div>
+          </div>
+
+          <div class="switch-list">
+            <div class="switch-row">
+              <input type="checkbox" class="switch" id="possuiAnuais" th:field="*{possuiAnuais}" data-toggle="anuais">
+              <label for="possuiAnuais">Parcelas anuais</label>
+              <div class="switch-row__extra">
+                <span class="input-money"><span>R$</span>
+                  <input type="text" th:field="*{valorAnual}" inputmode="decimal" placeholder="0,00"
+                         aria-label="Valor da parcela anual" data-depende="anuais">
+                </span>
+                <select th:field="*{mesAnual}" aria-label="Mês da parcela anual" data-depende="anuais">
+                  <option value="">Mês</option>
+                  <option th:each="m : ${meses}" th:value="${m.key}" th:text="${m.value}"></option>
+                </select>
+              </div>
+              <span class="field__error switch-row__error" th:if="${#fields.hasErrors('valorAnual')}" th:errors="*{valorAnual}"></span>
+              <span class="field__error switch-row__error" th:if="${#fields.hasErrors('mesAnual')}" th:errors="*{mesAnual}"></span>
+            </div>
+
+            <div class="switch-row">
+              <input type="checkbox" class="switch" id="possuiTaxaEntrega" th:field="*{possuiTaxaEntrega}" data-toggle="taxa">
+              <label for="possuiTaxaEntrega">Taxa na entrega das chaves</label>
+              <div class="switch-row__extra">
+                <span class="input-money"><span>R$</span>
+                  <input type="text" th:field="*{valorTaxaEntrega}" inputmode="decimal" placeholder="0,00"
+                         aria-label="Valor da taxa na entrega das chaves" data-depende="taxa">
+                </span>
+              </div>
+              <span class="field__error switch-row__error" th:if="${#fields.hasErrors('valorTaxaEntrega')}" th:errors="*{valorTaxaEntrega}"></span>
+            </div>
+
+            <div class="switch-row">
+              <input type="checkbox" class="switch" id="cobraEvolucaoObra" th:field="*{cobraEvolucaoObra}">
+              <label for="cobraEvolucaoObra">Cobrar evolução de obra</label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="form-block">
+        <h2>Fotos e planta baixa</h2>
+        <div class="dropzone is-disabled" aria-disabled="true">
+          <svg class="icon"><use href="/img/sprite.svg#i-foto-enviar"/></svg>
+          Arraste as fotos da obra
+          <small>Disponível na próxima etapa</small>
+        </div>
+        <div class="dropzone is-disabled" aria-disabled="true">
+          <svg class="icon"><use href="/img/sprite.svg#i-planta-baixa"/></svg>
+          Planta baixa (imagem ou PDF)
+          <small>Disponível na próxima etapa</small>
+        </div>
+      </section>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn" th:href="@{/imoveis}">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Salvar e continuar</button>
+    </div>
+  </form>
+</main>
+
+<script src="/js/imovel-form.js"></script>
+</body>
+</html>

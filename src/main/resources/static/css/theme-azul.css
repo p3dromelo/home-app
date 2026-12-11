@@ -1,0 +1,201 @@
+/*
+  Home App · tokens de tema (versão azul)
+  Local sugerido no Spring Boot: src/main/resources/static/css/theme.css
+
+  Uso no HTML:
+    <link rel="stylesheet" href="/css/theme.css">
+    <html data-theme="light">   ou   data-theme="dark"
+  Sem o atributo, o tema segue a preferência do sistema.
+*/
+
+/* ---------- Tema claro: branco gelo e azul ---------- */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* superfícies */
+  --bg-page: #F5F7FA;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #E9EEF4;
+  --bg-sidebar: #0C447C;
+
+  /* texto */
+  --text-primary: #1B2430;
+  --text-secondary: #5B6878;
+  --text-on-accent: #FFFFFF;
+  --text-on-sidebar: #B5D4F4;
+  --text-on-sidebar-active: #F5F7FA;
+
+  /* bordas */
+  --border: #D5DDE7;
+  --border-strong: #B8C4D3;
+
+  /* cor de ação (oliva) */
+  --accent: #185FA5;
+  --accent-hover: #0F4F8F;
+  --accent-tint: #E6F1FB;
+  --accent-tint-text: #0C447C;
+  --progress-track: #D5DDE7;
+  --progress-fill: #185FA5;
+  --ring-fill: #85B7EB;
+
+  /* status */
+  --ok-bg: #DDEFE3;
+  --ok-text: #2F6B3A;
+  --warn-bg: #F3E3BF;
+  --warn-text: #8A5A12;
+  --danger-bg: #F2D9D0;
+  --danger-text: #8E3A25;
+
+  /* forma e tipografia */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- Tema escuro: azul petróleo quase preto ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #0E141C;
+  --bg-card: #151D28;
+  --bg-subtle: #1F2A38;
+  --bg-sidebar: #0A1018;
+
+  --text-primary: #E6ECF3;
+  --text-secondary: #93A1B3;
+  --text-on-accent: #0E141C;
+  --text-on-sidebar: #93A1B3;
+  --text-on-sidebar-active: #E6ECF3;
+
+  --border: #27323F;
+  --border-strong: #3A4959;
+
+  --accent: #85B7EB;
+  --accent-hover: #B5D4F4;
+  --accent-tint: #12304F;
+  --accent-tint-text: #B5D4F4;
+  --progress-track: #27323F;
+  --progress-fill: #85B7EB;
+  --ring-fill: #85B7EB;
+
+  --ok-bg: #1B3524;
+  --ok-text: #8FD0A0;
+  --warn-bg: #3A2D12;
+  --warn-text: #E3B866;
+  --danger-bg: #3C1F18;
+  --danger-text: #E89A85;
+}
+
+/* Segue o sistema quando nenhum tema foi escolhido */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --bg-page: #0E141C;
+    --bg-card: #151D28;
+    --bg-subtle: #1F2A38;
+    --bg-sidebar: #0A1018;
+
+    --text-primary: #E6ECF3;
+    --text-secondary: #93A1B3;
+    --text-on-accent: #0E141C;
+    --text-on-sidebar: #93A1B3;
+    --text-on-sidebar-active: #E6ECF3;
+
+    --border: #27323F;
+    --border-strong: #3A4959;
+
+    --accent: #85B7EB;
+    --accent-hover: #B5D4F4;
+    --accent-tint: #12304F;
+    --accent-tint-text: #B5D4F4;
+    --progress-track: #27323F;
+    --progress-fill: #85B7EB;
+    --ring-fill: #85B7EB;
+
+    --ok-bg: #1B3524;
+    --ok-text: #8FD0A0;
+    --warn-bg: #3A2D12;
+    --warn-text: #E3B866;
+    --danger-bg: #3C1F18;
+    --danger-text: #E89A85;
+  }
+}
+
+/* ---------- Base e componentes mínimos ---------- */
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.btn {
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+
+.progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--progress-track);
+}
+
+.progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--progress-fill);
+}

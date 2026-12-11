@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titulo} + ' | Home App'">Home App</title>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <link rel="stylesheet" href="/css/theme-azul.css">
+  <link rel="stylesheet" href="/css/icons.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+</head>
+
+<body>
+<nav th:fragment="sidebar(ativo)" class="sidebar" aria-label="Navegação principal">
+  <div class="sidebar__logo" aria-hidden="true">
+    <svg class="icon icon-lg"><use href="/img/sprite.svg#i-logo"/></svg>
+  </div>
+
+  <a class="side-link" href="#" aria-disabled="true" title="Painel (em breve)">
+    <svg class="icon"><use href="/img/sprite.svg#i-painel"/></svg>
+    <span class="sr-only">Painel</span>
+  </a>
+  <a class="side-link" href="#" aria-disabled="true" title="Contas a pagar (em breve)">
+    <svg class="icon"><use href="/img/sprite.svg#i-contas"/></svg>
+    <span class="sr-only">Contas a pagar</span>
+  </a>
+  <a class="side-link" href="#" aria-disabled="true" title="Evolução de obra (em breve)">
+    <svg class="icon"><use href="/img/sprite.svg#i-evolucao"/></svg>
+    <span class="sr-only">Evolução de obra</span>
+  </a>
+  <a class="side-link" th:href="@{/imoveis}" th:classappend="${ativo == 'imoveis'} ? 'is-active'" title="Imóveis">
+    <svg class="icon"><use href="/img/sprite.svg#i-imovel"/></svg>
+    <span class="sr-only">Imóveis</span>
+  </a>
+  <a class="side-link" th:href="@{/imoveis/novo}" th:classappend="${ativo == 'novo'} ? 'is-active'" title="Novo imóvel">
+    <svg class="icon"><use href="/img/sprite.svg#i-imovel-novo"/></svg>
+    <span class="sr-only">Novo imóvel</span>
+  </a>
+
+  <div class="sidebar__spacer"></div>
+
+  <button type="button" id="alternar-tema" class="side-btn" title="Alternar tema">
+    <svg class="icon ico-ir-escuro"><use href="/img/sprite.svg#i-tema-escuro"/></svg>
+    <svg class="icon ico-ir-claro"><use href="/img/sprite.svg#i-tema-claro"/></svg>
+    <span class="sr-only">Alternar tema claro e escuro</span>
+  </button>
+  <a class="side-link" href="#" aria-disabled="true" title="Ajustes (em breve)">
+    <svg class="icon"><use href="/img/sprite.svg#i-ajustes"/></svg>
+    <span class="sr-only">Ajustes</span>
+  </a>
+  <form th:action="@{/logout}" method="post">
+    <button type="submit" class="side-btn" title="Sair">
+      <svg class="icon"><use href="/img/sprite.svg#i-sair"/></svg>
+      <span class="sr-only">Sair</span>
+    </button>
+  </form>
+</nav>
+</body>
+</html>
