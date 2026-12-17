@@ -46,6 +46,52 @@
                     <input type="number" id="numeroUnidade" th:field="*{numeroUnidade}" autocomplete="off">
                     <span class="field__error" th:if="${#fields.hasErrors('numeroUnidade')}" th:errors="*{numeroUnidade}"></span>
                 </div>
+        <section class="form-block">
+          <h2>Endereço</h2>
+          <div class="grid-end-1">
+            <div class="field">
+              <label for="cep">CEP</label>
+              <input type="text" id="cep" th:field="*{cep}" inputmode="numeric" maxlength="9"
+                     placeholder="00000-000" autocomplete="postal-code">
+              <output id="cep-status" class="field__hint" aria-live="polite"></output>
+              <span class="field__error" th:if="${#fields.hasErrors('cep')}" th:errors="*{cep}"></span>
+            </div>
+            <div class="field">
+              <label for="logradouro">Logradouro</label>
+              <input type="text" id="logradouro" th:field="*{logradouro}" autocomplete="off">
+              <span class="field__error" th:if="${#fields.hasErrors('logradouro')}" th:errors="*{logradouro}"></span>
+            </div>
+            <div class="field">
+              <label for="numeroEndereco">Nº do endereço</label>
+              <input type="text" id="numeroEndereco" th:field="*{numeroEndereco}" autocomplete="off">
+              <span class="field__error" th:if="${#fields.hasErrors('numeroEndereco')}" th:errors="*{numeroEndereco}"></span>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="complemento">Complemento</label>
+              <input type="text" id="complemento" th:field="*{complemento}" autocomplete="off">
+              <span class="field__error" th:if="${#fields.hasErrors('complemento')}" th:errors="*{complemento}"></span>
+            </div>
+            <div class="field">
+              <label for="bairro">Bairro</label>
+              <input type="text" id="bairro" th:field="*{bairro}" autocomplete="off">
+              <span class="field__error" th:if="${#fields.hasErrors('bairro')}" th:errors="*{bairro}"></span>
+            </div>
+          </div>
+          <div class="grid-end-3">
+            <div class="field">
+              <label for="cidade">Cidade</label>
+              <input type="text" id="cidade" th:field="*{cidade}" autocomplete="off">
+              <span class="field__error" th:if="${#fields.hasErrors('cidade')}" th:errors="*{cidade}"></span>
+            </div>
+            <div class="field">
+              <label for="uf">UF</label>
+              <input type="text" id="uf" class="input-uf" th:field="*{uf}" maxlength="2" autocomplete="off">
+              <span class="field__error" th:if="${#fields.hasErrors('uf')}" th:errors="*{uf}"></span>
+            </div>
+          </div>
+        </section>
             </div>
             </section>
 
@@ -151,7 +197,7 @@
     </div>
   </form>
 </main>
-
+<script src="/js/cep.js"></script>
 <script src="/js/imovel-form.js"></script>
 </body>
 </html>

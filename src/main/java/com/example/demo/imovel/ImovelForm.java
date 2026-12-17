@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -71,6 +72,27 @@ public class ImovelForm {
 
     private boolean cobraEvolucaoObra;
 
+    @Pattern(regexp = "^$|^\\d{5}-?\\d{3}$", message = "Informe um CEP válido, como 01001-000.")
+    private String cep;
+
+    @Size(max = 150, message = "Use no máximo 150 caracteres.")
+    private String logradouro;
+
+    @Size(max = 20, message = "Use no máximo 20 caracteres.")
+    private String numeroEndereco;
+
+    @Size(max = 100, message = "Use no máximo 100 caracteres.")
+    private String complemento;
+
+    @Size(max = 100, message = "Use no máximo 100 caracteres.")
+    private String bairro;
+
+    @Size(max = 100, message = "Use no máximo 100 caracteres.")
+    private String cidade;
+
+    @Pattern(regexp = "^$|^[A-Za-z]{2}$", message = "Use a sigla do estado, com 2 letras.")
+    private String uf;
+
     public Long getId() { return  id; }
     public void setId(Long id) { this.id = id; }
 
@@ -103,6 +125,28 @@ public class ImovelForm {
 
     public boolean isPossuiAnuais() { return possuiAnuais; }
     public void setPossuiAnuais(boolean possuiAnuais) { this.possuiAnuais = possuiAnuais; }
+
+    public String getCep() { return cep; }
+    public void setCep(String cep) { this.cep = cep; }
+
+    public String getLogradouro() { return logradouro; }
+    public void setLogradouro(String logradouro) { this.logradouro = logradouro; }
+
+    public String getNumeroEndereco() { return numeroEndereco; }
+    public void setNumeroEndereco(String numeroEndereco) { this.numeroEndereco = numeroEndereco; }
+
+    public String getComplemento() { return complemento; }
+    public void setComplemento(String complemento) { this.complemento = complemento; }
+    
+    public String getBairro() { return bairro; }
+    public void setBairro(String bairro) { this.bairro = bairro; }
+
+    public String getCidade() { return cidade; }
+    public void setCidade(String cidade) { this.cidade = cidade; }
+
+    public String getUf() { return uf; }
+    public void setUf(String uf) { this.uf = uf; }
+
 
     public BigDecimal getValorAnual() { return valorAnual; }
     public void setValorAnual(BigDecimal valorAnual) { this.valorAnual = valorAnual; }

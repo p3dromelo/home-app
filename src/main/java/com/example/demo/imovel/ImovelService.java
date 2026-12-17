@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +44,13 @@ public class ImovelService {
         f.setPossuiTaxaEntrega(i.isPossuiTaxaEntrega());
         f.setValorTaxaEntrega(i.getValorTaxaEntrega());
         f.setCobraEvolucaoObra(i.isCobraEvolucaoObra());
+        f.setCep(formatarCep(i.getCep()));
+        f.setLogradouro(i.getLogradouro());
+        f.setNumeroEndereco(i.getNumeroEndereco());
+        f.setComplemento(i.getComplemento());
+        f.setBairro(i.getBairro());
+        f.setCidade(i.getCidade());
+        f.setUf(i.getUf());
         return f;
     }
 
@@ -70,6 +78,14 @@ public class ImovelService {
         i.setValorTaxaEntrega(f.isPossuiTaxaEntrega() ? f.getValorTaxaEntrega() : null);
 
         i.setCobraEvolucaoObra(f.isCobraEvolucaoObra());
+        i.setCep(somenteDigitos(f.getCep()));
+        i.setLogradouro(vazioParaNulo(f.getLogradouro()));
+        i.setNumeroEndereco(vazioParaNulo(f.getNumeroEndereco()));
+        i.setComplemento(vazioParaNulo(f.getComplemento()));
+        i.setBairro(vazioParaNulo(f.getBairro()));
+        i.setCidade(vazioParaNulo(f.getCidade()));
+        String uf = vazioParaNulo(f.getUf());
+        i.setUf(uf == null ? null : uf.toUpperCase(Locale.ROOT));
         return repository.save(i);
     }
 
@@ -93,5 +109,17 @@ public class ImovelService {
 
     private static String vazioParaNulo(String s) {
         return (s == null || s.isBlank()) ? null : s.trim();
+    }
+
+        private static String somenteDigitos(String s) {
+        if (s == null) {
+            return null;
+        }
+        String digitos = s.replaceAll("\\D", "");
+        return digitos.isEmpty() ? null : digitos;
+    }
+
+    private static String formatarCep(String cep) {
+        return (cep != null && cep.length() == 8) ? cep.substring(0, 5) + "-" + cep.substring(5) : cep;
     }
 }
