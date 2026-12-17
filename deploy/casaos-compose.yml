@@ -1,0 +1,99 @@
+name: home-app
+
+services:
+  db:
+    image: postgres:17
+    container_name: home-app-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: homeapp
+      POSTGRES_USER: homeapp
+      POSTGRES_PASSWORD: TROQUE_ESTA_SENHA
+      TZ: America/Sao_Paulo
+    volumes:
+      - /mnt/Storage1/DATA/home-app/postgres:/var/lib/postgresql/data
+    networks:
+      - home_app_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homeapp -d homeapp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    x-casaos:
+      envs:
+        - container: POSTGRES_DB
+          description:
+            en_us: "Nome do banco de dados"
+        - container: POSTGRES_USER
+          description:
+            en_us: "Usuário do banco"
+        - container: POSTGRES_PASSWORD
+          description:
+            en_us: "Senha do banco (precisa ser igual à do Home App)"
+      volumes:
+        - container: /var/lib/postgresql/data
+          description:
+            en_us: "Dados do PostgreSQL"
+
+  home-app:
+    image: home-app:0.2
+    pull_policy: never
+    container_name: home-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - target: 8080
+        published: "8085"
+        protocol: tcp
+    environment:
+      TZ: America/Sao_Paulo
+      DB_URL: jdbc:postgresql://home-app-db:5432/homeapp
+      DB_USER: homeapp
+      DB_PASSWORD: TROQUE_ESTA_SENHA
+    volumes:
+      - /mnt/Storage1/DATA/home-app/data:/data
+    networks:
+      - home_app_network
+    x-casaos:
+      envs:
+        - container: DB_URL
+          description:
+            en_us: "Endereço do banco (container home-app-db)"
+        - container: DB_USER
+          description:
+            en_us: "Usuário do banco"
+        - container: DB_PASSWORD
+          description:
+            en_us: "Senha do banco (igual à do PostgreSQL)"
+      ports:
+        - container: "8080"
+          description:
+            en_us: "Porta web do Home App"
+      volumes:
+        - container: /data
+          description:
+            en_us: "Comprovantes e fotos"
+
+networks:
+  home_app_network:
+    driver: bridge
+
+x-casaos:
+  architectures:
+    - amd64
+  main: home-app
+  author: Pedro
+  developer: Pedro
+  category: Utilities
+  title:
+    en_us: Home App
+  tagline:
+    en_us: Organização financeira do imóvel
+  description:
+    en_us: Controle de pagamentos, evolução de obra e documentos do imóvel.
+  icon: https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/home-assistant.png
+  index: /
+  port_map: "8085"
+  scheme: http
