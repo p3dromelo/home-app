@@ -46,9 +46,15 @@
     <svg class="icon ico-ir-claro"><use href="/img/sprite.svg#i-tema-claro"/></svg>
     <span class="sr-only">Alternar tema claro e escuro</span>
   </button>
-  <a class="side-link" href="#" aria-disabled="true" title="Ajustes (em breve)">
-    <svg class="icon"><use href="/img/sprite.svg#i-ajustes"/></svg>
-    <span class="sr-only">Ajustes</span>
+  <a class="side-link" th:if="${ehAdmin}" th:href="@{/usuarios}"
+     th:classappend="${ativo == 'usuarios'} ? 'is-active'" title="Usuários">
+    <svg class="icon"><use href="/img/sprite.svg#i-usuarios"/></svg>
+    <span class="sr-only">Usuários</span>
+  </a>
+  <a class="side-link" th:href="@{/conta/senha}"
+     th:classappend="${ativo == 'conta'} ? 'is-active'" title="Minha conta">
+    <svg class="icon"><use href="/img/sprite.svg#i-usuario"/></svg>
+    <span class="sr-only">Minha conta</span>
   </a>
   <form th:action="@{/logout}" method="post">
     <button type="submit" class="side-btn" title="Sair">

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Redefinir senha')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('usuarios')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Redefinir senha</h1>
+      <p th:text="${usuario.nome} + ' (' + ${usuario.email} + ')'">Nome (email)</p>
+    </div>
+  </header>
+
+  <form class="auth-form form-narrow" th:action="@{/usuarios/{id}/senha(id=${usuario.id})}"
+        th:object="${form}" method="post" novalidate>
+    <div class="field">
+      <label for="novaSenha">Nova senha</label>
+      <input id="novaSenha" type="password" autocomplete="new-password" th:field="*{novaSenha}">
+      <span class="field__hint">Mínimo de 8 caracteres.</span>
+      <span class="field__error" th:if="${#fields.hasErrors('novaSenha')}" th:errors="*{novaSenha}"></span>
+    </div>
+    <div class="field">
+      <label for="confirmarSenha">Confirmar nova senha</label>
+      <input id="confirmarSenha" type="password" autocomplete="new-password" th:field="*{confirmarSenha}">
+      <span class="field__error" th:if="${#fields.hasErrors('confirmarSenha')}" th:errors="*{confirmarSenha}"></span>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn" th:href="@{/usuarios}">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Salvar nova senha</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

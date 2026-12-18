@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Minha conta')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('conta')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Minha conta</h1>
+      <p>Troque a sua senha de acesso.</p>
+    </div>
+  </header>
+
+  <div class="alert alert-ok form-narrow" th:if="${param.ok}">Senha alterada.</div>
+
+  <form class="auth-form form-narrow" th:action="@{/conta/senha}" th:object="${form}" method="post" novalidate>
+    <div class="field">
+      <label for="senhaAtual">Senha atual</label>
+      <input id="senhaAtual" type="password" autocomplete="current-password" th:field="*{senhaAtual}">
+      <span class="field__error" th:if="${#fields.hasErrors('senhaAtual')}" th:errors="*{senhaAtual}"></span>
+    </div>
+    <div class="field">
+      <label for="novaSenha">Nova senha</label>
+      <input id="novaSenha" type="password" autocomplete="new-password" th:field="*{novaSenha}">
+      <span class="field__hint">Mínimo de 8 caracteres.</span>
+      <span class="field__error" th:if="${#fields.hasErrors('novaSenha')}" th:errors="*{novaSenha}"></span>
+    </div>
+    <div class="field">
+      <label for="confirmarSenha">Confirmar nova senha</label>
+      <input id="confirmarSenha" type="password" autocomplete="new-password" th:field="*{confirmarSenha}">
+      <span class="field__error" th:if="${#fields.hasErrors('confirmarSenha')}" th:errors="*{confirmarSenha}"></span>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Salvar nova senha</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

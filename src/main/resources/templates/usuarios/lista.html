@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuários')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('usuarios')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Usuários</h1>
+      <p>Quem pode acessar o Home App.</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/usuarios/novo}">
+      <svg class="icon icon-sm"><use href="/img/sprite.svg#i-usuario-novo"/></svg>
+      Novo usuário
+    </a>
+  </header>
+
+  <div class="alert alert-ok" th:if="${param.criado}">Usuário criado.</div>
+  <div class="alert alert-ok" th:if="${param.ativado}">Usuário ativado.</div>
+  <div class="alert alert-info" th:if="${param.desativado}">Usuário desativado.</div>
+  <div class="alert alert-ok" th:if="${param.senha}">Senha redefinida.</div>
+  <div class="alert alert-error" role="alert" th:if="${erro != null}" th:text="${erro}"></div>
+
+  <div class="card table-wrap">
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Perfil</th>
+          <th>Situação</th>
+          <th><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="u : ${usuarios}">
+          <td th:text="${u.nome}">Nome</td>
+          <td th:text="${u.email}">email@exemplo.com</td>
+          <td th:text="${u.perfil == 'ADMIN'} ? 'Administrador' : 'Usuário'">Usuário</td>
+          <td>
+            <span class="badge" th:classappend="${u.ativo} ? 'badge-ok' : 'badge-danger'"
+                  th:text="${u.ativo} ? 'Ativo' : 'Inativo'">Ativo</span>
+          </td>
+          <td>
+            <div class="acoes">
+              <a class="btn btn-sm" th:href="@{/usuarios/{id}/senha(id=${u.id})}">Redefinir senha</a>
+              <form th:if="${u.email != emailLogado}"
+                    th:action="@{/usuarios/{id}/ativo(id=${u.id})}" method="post">
+                <input type="hidden" name="ativo" th:value="${!u.ativo}">
+                <button type="submit" class="btn btn-sm" th:classappend="${u.ativo} ? 'btn-danger'"
+                        th:text="${u.ativo} ? 'Desativar' : 'Ativar'">Desativar</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

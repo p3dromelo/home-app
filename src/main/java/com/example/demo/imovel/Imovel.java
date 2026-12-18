@@ -2,7 +2,6 @@ package com.example.demo.imovel;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.security.PublicKey;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
