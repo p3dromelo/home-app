@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Regra de pagamento')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('imoveis')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1 th:text="${form.id == null} ? 'Nova regra de pagamento' : 'Editar regra de pagamento'">Nova regra</h1>
+      <p th:text="${imovel.nome}">Imóvel</p>
+    </div>
+  </header>
+
+  <form class="auth-form form-narrow"
+        th:action="${form.id == null} ? @{/imoveis/{id}/financeiro/regras(id=${imovel.id})} : @{/imoveis/{id}/financeiro/regras/{rid}(id=${imovel.id}, rid=${form.id})}"
+        th:object="${form}" method="post" novalidate>
+
+    <div class="field">
+      <label for="tipo">Tipo</label>
+      <select id="tipo" th:field="*{tipo}">
+        <option value="">Escolha</option>
+        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.rotulo}">Mensal</option>
+      </select>
+      <output id="dica-tipo" class="field__hint" aria-live="polite"></output>
+      <span class="field__error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></span>
+    </div>
+
+    <div class="field">
+      <label for="credorId">Credor</label>
+      <select id="credorId" th:field="*{credorId}">
+        <option value="">Escolha</option>
+        <option th:each="c : ${credores}" th:value="${c.id}" th:text="${c.nome}">Construtora</option>
+      </select>
+      <span class="field__error" th:if="${#fields.hasErrors('credorId')}" th:errors="*{credorId}"></span>
+    </div>
+
+    <div class="field">
+      <label for="valor">Valor por parcela</label>
+      <div class="input-money"><span>R$</span>
+        <input type="text" id="valor" th:field="*{valor}" inputmode="decimal" placeholder="0,00">
+      </div>
+      <span class="field__error" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></span>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="dataInicio" id="rotulo-inicio">Primeiro vencimento</label>
+        <input type="date" id="dataInicio" th:field="*{dataInicio}">
+        <span class="field__error" th:if="${#fields.hasErrors('dataInicio')}" th:errors="*{dataInicio}"></span>
+      </div>
+      <div class="field">
+        <label for="dataFim">Último vencimento</label>
+        <input type="date" id="dataFim" th:field="*{dataFim}">
+        <span class="field__error" th:if="${#fields.hasErrors('dataFim')}" th:errors="*{dataFim}"></span>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn" th:href="@{/imoveis/{id}/financeiro(id=${imovel.id})}">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Salvar regra</button>
+    </div>
+  </form>
+</main>
+
+<script src="/js/regra-form.js"></script>
+</body>
+</html>

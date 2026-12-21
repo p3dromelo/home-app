@@ -1,0 +1,120 @@
+/* Home App · componentes das telas internas: etapas, avisos, totais, tabelas e ações.
+   Carregado depois do app.css. */
+
+/* ---------- Etapas do cadastro ---------- */
+.step { padding: 0; background: transparent; }
+.step > a,
+.step > span { display: block; padding: 6px 12px; border-radius: 999px; }
+.step > span { background: var(--bg-subtle); color: var(--text-secondary); }
+.step > a {
+  background: var(--accent-tint);
+  color: var(--accent-tint-text);
+  text-decoration: none;
+  transition: background 120ms, color 120ms;
+}
+.step > a:hover { background: var(--accent); color: var(--text-on-accent); }
+.step > a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.step.is-current > span { background: var(--accent); color: var(--text-on-accent); }
+@media (prefers-reduced-motion: reduce) {
+  .step > a { transition: none; }
+}
+
+/* ---------- Avisos ---------- */
+.alert-warn { background: var(--warn-bg); color: var(--warn-text); }
+.alert--acao { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.alert--acao p { margin: 0; flex: 1 1 260px; }
+.alert--acao .btn { flex: none; background: transparent; border-color: currentColor; color: inherit; }
+.alert--acao .btn:hover { background: rgba(0, 0, 0, 0.08); }
+
+/* ---------- Totais ---------- */
+.metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.metrica { display: flex; flex-direction: column; gap: 4px; padding: 16px; }
+.metrica span { font-size: 12px; color: var(--text-secondary); }
+.metrica strong { font-size: 20px; font-weight: 500; }
+.metrica small { font-size: 12px; color: var(--text-secondary); }
+.metrica--total { background: var(--accent-tint); border-color: transparent; }
+.metrica--total span, .metrica--total strong, .metrica--total small { color: var(--accent-tint-text); }
+
+/* ---------- Tabelas ---------- */
+.table-wrap { padding: 0; overflow-x: auto; }
+.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabela th,
+.tabela td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.tabela td { white-space: nowrap; }
+.tabela th { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+.tabela tbody tr:last-child td { border-bottom: 0; }
+.tabela .col-centro { text-align: center; font-variant-numeric: tabular-nums; }
+.tabela .col-acoes { width: 1%; text-align: right; }
+
+/* Distribuição das colunas (soma 100%) */
+.tabela--regras th:nth-child(1) { width: 22%; }
+.tabela--regras th:nth-child(2) { width: 19%; }
+.tabela--regras th:nth-child(3) { width: 27%; }
+.tabela--regras th:nth-child(4) { width: 12%; }
+.tabela--regras th:nth-child(5) { width: 20%; }
+.tabela--conferencia th:nth-child(1) { width: 28%; }
+.tabela--conferencia th:nth-child(2) { width: 24%; }
+.tabela--conferencia th:nth-child(3) { width: 24%; }
+.tabela--conferencia th:nth-child(4) { width: 24%; }
+
+/* ---------- Grupos de regras ---------- */
+.grupo { display: flex; flex-direction: column; gap: 8px; }
+.grupo__cabecalho { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.grupo__cabecalho h3 { font-size: 14px; font-weight: 500; }
+.grupo__total { font-size: 13px; color: var(--text-secondary); }
+.grupo__total strong { color: var(--text-primary); font-weight: 500; }
+
+/* ---------- Botões de ação ---------- */
+.acoes { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+.acoes form { margin: 0; display: flex; }
+.btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+.btn-danger { color: var(--danger-text); border-color: var(--danger-text); }
+.form-narrow { max-width: 480px; }
+
+.btn-icone {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-icone:hover { background: var(--bg-subtle); }
+.btn-icone:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-icone .icon { width: 18px; height: 18px; vertical-align: middle; }
+.btn-icone--danger { color: var(--danger-text); border-color: var(--danger-text); }
+.btn-icone--danger:hover { background: var(--danger-bg); }
+
+/* ---------- Celular: cada linha vira um cartão ---------- */
+@media (max-width: 720px) {
+  .metricas { grid-template-columns: 1fr 1fr; }
+  .tabela--cartoes thead { display: none; }
+  .tabela--cartoes, .tabela--cartoes tbody, .tabela--cartoes tr, .tabela--cartoes td { display: block; width: 100%; }
+  .tabela--cartoes tr { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .tabela--cartoes tr:last-child { border-bottom: 0; }
+  .tabela--cartoes td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+    border: 0;
+    white-space: normal;
+    text-align: right;
+  }
+  .tabela--cartoes td::before { content: attr(data-label); color: var(--text-secondary); font-size: 12px; text-align: left; }
+  .tabela--cartoes td.col-acoes { width: 100%; justify-content: flex-end; padding-top: 10px; }
+  .tabela--cartoes td.col-acoes::before { content: none; }
+}

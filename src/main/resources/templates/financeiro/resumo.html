@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Financeiro')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('imoveis')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Financeiro</h1>
+      <p th:text="${imovel.nome}">Imóvel</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/imoveis/{id}/financeiro/regras/nova(id=${imovel.id})}">
+      <svg class="icon icon-sm"><use href="/img/sprite.svg#i-mais"/></svg>
+      Nova regra
+    </a>
+  </header>
+
+  <ol th:replace="~{fragments/layout :: stepper(2, ${imovel.id})}"></ol>
+
+  <div class="alert alert-ok" th:if="${param.salva}">Regra salva.</div>
+  <div class="alert alert-info" th:if="${param.excluida}">Regra excluída.</div>
+
+  <section class="form-block">
+    <h2>Totais previstos</h2>
+    <div class="metricas">
+      <div class="card metrica">
+        <span>Ato</span>
+        <strong th:text="'R$ ' + ${#numbers.formatDecimal(conferencia.totalAto, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+      </div>
+      <div class="card metrica">
+        <span>Mensais</span>
+        <strong th:text="'R$ ' + ${#numbers.formatDecimal(conferencia.totalMensal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+      </div>
+      <div class="card metrica">
+        <span>Anuais</span>
+        <strong th:text="'R$ ' + ${#numbers.formatDecimal(conferencia.totalAnual, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+      </div>
+      <div class="card metrica metrica--total">
+        <span>Total previsto</span>
+        <strong th:text="'R$ ' + ${#numbers.formatDecimal(conferencia.totalGeral, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+        <small>Valores fixos do contrato</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-block">
+    <h2>Conferência com o cadastro</h2>
+
+    <div class="alert alert-warn alert--acao" th:if="${conferencia.divergencias > 0}">
+      <p th:text="${conferencia.divergencias} + (${conferencia.divergencias} == 1 ? ' item não confere' : ' itens não conferem') + ' com o cadastro. Ajuste as regras abaixo ou revise os valores na etapa Dados.'"></p>
+      <a class="btn btn-sm" th:href="@{/imoveis/{id}/editar(id=${imovel.id})}">Revisar dados</a>
+    </div>
+
+    <div class="card table-wrap">
+      <table class="tabela tabela--conferencia tabela--cartoes">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th class="col-centro">Cadastro</th>
+            <th class="col-centro">Soma das regras</th>
+            <th class="col-centro">Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="i : ${conferencia.itens}">
+            <td data-label="Item" th:text="${i.rotulo}">Ato</td>
+            <td class="col-centro" data-label="Cadastro"
+                th:text="${i.esperado != null ? 'R$ ' + #numbers.formatDecimal(i.esperado, 1, 'POINT', 2, 'COMMA') : '-'}">-</td>
+            <td class="col-centro" data-label="Soma das regras"
+                th:text="${'R$ ' + #numbers.formatDecimal(i.encontrado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+            <td class="col-centro" data-label="Situação">
+              <span class="badge badge-ok" th:if="${i.situacao == 'OK'}">Confere</span>
+              <span class="badge badge-warn" th:if="${i.situacao == 'FALTA'}"
+                    th:text="'Faltam R$ ' + ${#numbers.formatDecimal(i.diferencaAbsoluta, 1, 'POINT', 2, 'COMMA')} + ' nas regras'"></span>
+              <span class="badge badge-danger" th:if="${i.situacao == 'EXCEDE'}"
+                    th:text="'Regras excedem em R$ ' + ${#numbers.formatDecimal(i.diferencaAbsoluta, 1, 'POINT', 2, 'COMMA')}"></span>
+              <span class="badge badge-warn" th:if="${i.situacao == 'SEM_REFERENCIA'}">Sem valor no cadastro</span>
+              <span th:if="${i.situacao == 'VAZIO'}">-</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="form-block">
+    <h2>Regras de pagamento</h2>
+
+    <div class="card empty" th:if="${#lists.isEmpty(regras)}">
+      <svg class="icon"><use href="/img/sprite.svg#i-contas"/></svg>
+      <p>Nenhuma regra cadastrada. Comece pelo ato e pelas mensais.</p>
+    </div>
+
+    <div class="grupo" th:each="g : ${grupos}">
+      <div class="grupo__cabecalho">
+        <h3 th:text="${g.tipo.rotulo}">Mensal</h3>
+        <span class="grupo__total">
+          <span th:text="${g.parcelas} + (${g.parcelas} == 1 ? ' parcela' : ' parcelas')">1 parcela</span>,
+          total
+          <strong th:text="'R$ ' + ${#numbers.formatDecimal(g.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+        </span>
+      </div>
+
+      <div class="card table-wrap">
+        <table class="tabela tabela--regras tabela--cartoes">
+          <thead>
+            <tr>
+              <th>Credor</th>
+              <th class="col-centro">Valor por parcela</th>
+              <th class="col-centro" th:text="${g.tipo.name() == 'ATO'} ? 'Data' : 'Período'">Período</th>
+              <th class="col-centro">Parcelas</th>
+              <th class="col-centro">Total</th>
+              <th class="col-acoes"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="r : ${g.regras}">
+              <td data-label="Credor" th:text="${r.credor.nome}">Construtora</td>
+              <td class="col-centro" data-label="Valor por parcela"
+                  th:text="${'R$ ' + #numbers.formatDecimal(r.valor, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+              <td class="col-centro" data-label="Período"
+                  th:text="${r.dataFim != null ? #temporals.format(r.dataInicio, 'dd/MM/yyyy') + ' a ' + #temporals.format(r.dataFim, 'dd/MM/yyyy') : #temporals.format(r.dataInicio, 'dd/MM/yyyy')}">01/01/2026</td>
+              <td class="col-centro" data-label="Parcelas" th:text="${r.quantidadeParcelas}">1</td>
+              <td class="col-centro" data-label="Total"
+                  th:text="${'R$ ' + #numbers.formatDecimal(r.valorTotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+              <td class="col-acoes">
+                <div class="acoes">
+                  <a class="btn-icone" title="Editar" aria-label="Editar regra"
+                     th:href="@{/imoveis/{id}/financeiro/regras/{rid}/editar(id=${imovel.id}, rid=${r.id})}">
+                    <svg class="icon icon-sm"><use href="/img/sprite.svg#i-editar"/></svg>
+                  </a>
+                  <form th:action="@{/imoveis/{id}/financeiro/regras/{rid}/excluir(id=${imovel.id}, rid=${r.id})}"
+                        method="post" onsubmit="return confirm('Excluir esta regra?');">
+                    <button type="submit" class="btn-icone btn-icone--danger" title="Excluir" aria-label="Excluir regra">
+                      <svg class="icon icon-sm"><use href="/img/sprite.svg#i-excluir"/></svg>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <a class="btn" th:href="@{/imoveis}">Voltar para a lista</a>
+  </div>
+</main>
+</body>
+</html>

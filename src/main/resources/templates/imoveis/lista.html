@@ -47,6 +47,10 @@
         <span th:style="'width:' + ${i.percentualObra} + '%'"></span>
       </div>
       <div class="imovel-card__foot">
+        <a class="btn" th:href="@{/imoveis/{id}/financeiro(id=${i.id})}">
+          <svg class="icon icon-sm"><use href="/img/sprite.svg#i-contas"/></svg>
+          Financeiro
+        </a>
         <a class="btn" th:href="@{/imoveis/{id}/editar(id=${i.id})}">
           <svg class="icon icon-sm"><use href="/img/sprite.svg#i-editar"/></svg>
           Editar

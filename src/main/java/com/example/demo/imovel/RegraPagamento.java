@@ -3,6 +3,8 @@ package com.example.demo.imovel;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "regra_pagamento")
@@ -24,8 +26,8 @@ public class RegraPagamento {
     @Column(nullable = false, length = 10)
     private TipoPagamento tipo;
 
-    @Column(nullable = false)
-    private  BigDecimal valor;
+     @Column(nullable = false)
+    private BigDecimal valor;
 
     @Column(name = "data_inicio", nullable = false)
     private LocalDate dataInicio;
@@ -52,4 +54,23 @@ public class RegraPagamento {
 
     public LocalDate getDataFim() { return dataFim; }
     public void setDataFim(LocalDate dataFim) { this.dataFim = dataFim; }
+
+    public long getQuantidadeParcelas() {
+        if (dataInicio == null) {
+            return 0;
+        }
+        if (tipo == TipoPagamento.ATO || dataFim == null) {
+            return 1;
+        }
+        long meses = ChronoUnit.MONTHS.between(YearMonth.from(dataInicio), YearMonth.from(dataFim));
+        if (meses < 0) {
+            return 0;
+        }
+        return tipo == TipoPagamento.ANUAL ? meses / 12 + 1 : meses + 1;
+    }
+
+    public BigDecimal getValorTotal() {
+        return valor == null ? null : valor.multiply(BigDecimal.valueOf(getQuantidadeParcelas()));
+    }
+
 }

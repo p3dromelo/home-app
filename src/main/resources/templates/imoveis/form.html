@@ -12,12 +12,7 @@
         </div>
     </header>
 
-    <ol class="stepper" aria-label="Etapas do Cadastro">
-        <li class="step is-current" aria-current="step">1 Dados</li>
-        <li class="step">2 Financeiro</li>
-        <li class="step">3 Evolução de Obra</li>
-        <li class="step">4 Fotos</li>
-    </ol>
+      <ol th:replace="~{fragments/layout :: stepper(1, ${form.id})}"></ol>
 
     <form class="imovel-form"
         th:action="${form.id == null} ? @{/imoveis} : @{/imoveis/{id=${form.id}}}"

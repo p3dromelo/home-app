@@ -73,8 +73,8 @@ public class ImovelController {
             prepararTela(model, form);
             return VIEW_FORM;
         }
-        service.salvar(form);
-        return "redirect:/imoveis?salvo";
+        Imovel salvo = service.salvar(form);
+        return "redirect:/imoveis/" + salvo.getId() + "/financeiro";
     }
 
     private static void prepararTela(Model model, ImovelForm form) {

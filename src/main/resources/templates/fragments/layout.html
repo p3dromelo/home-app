@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${titulo} + ' | Home App'">Home App</title>
   <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <link rel="stylesheet" href="/css/componentes.css">
   <link rel="stylesheet" href="/css/theme-azul.css">
   <link rel="stylesheet" href="/css/icons.css">
   <link rel="stylesheet" href="/css/app.css">
@@ -63,5 +64,17 @@
     </button>
   </form>
 </nav>
+<ol th:fragment="stepper(atual, imovelId)" class="stepper" aria-label="Etapas do cadastro">
+  <li class="step" th:classappend="${atual == 1} ? 'is-current'">
+    <a th:if="${atual != 1 and imovelId != null}" th:href="@{/imoveis/{id}/editar(id=${imovelId})}">1 Dados</a>
+    <span th:unless="${atual != 1 and imovelId != null}" th:attr="aria-current=${atual == 1 ? 'step' : null}">1 Dados</span>
+  </li>
+  <li class="step" th:classappend="${atual == 2} ? 'is-current'">
+    <a th:if="${atual != 2 and imovelId != null}" th:href="@{/imoveis/{id}/financeiro(id=${imovelId})}">2 Financeiro</a>
+    <span th:unless="${atual != 2 and imovelId != null}" th:attr="aria-current=${atual == 2 ? 'step' : null}">2 Financeiro</span>
+  </li>
+  <li class="step"><span>3 Pagamentos variáveis</span></li>
+  <li class="step"><span>4 Fotos</span></li>
+</ol>
 </body>
 </html>
