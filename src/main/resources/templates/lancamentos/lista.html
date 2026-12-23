@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Contas a pagar')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('contas')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Contas a pagar</h1>
+      <p th:text="${imovel.nome}">Imóvel</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/imoveis/{id}/lancamentos/gerar(id=${imovel.id})}">
+      <svg class="icon icon-sm"><use href="/img/sprite.svg#i-mais"/></svg>
+      Gerar lançamentos
+    </a>
+  </header>
+
+  <div class="alert alert-ok" th:if="${param.gerados}"
+       th:text="${param.gerados[0] == '0'} ? 'Nenhum lançamento novo: tudo já estava gerado.' : ${param.gerados[0]} + ' lançamentos gerados.'"></div>
+  <div class="alert alert-ok" th:if="${param.pago}">Pagamento registrado.</div>
+  <div class="alert alert-info" th:if="${param.desfeito}">Pagamento desfeito.</div>
+
+  <section class="form-block">
+    <h2>Resumo</h2>
+    <div class="metricas">
+      <div class="card metrica">
+        <span>Pago</span>
+        <strong th:text="'R$ ' + ${#numbers.formatDecimal(resumo.pago, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+        <small th:text="${resumo.qtdPago} + (${resumo.qtdPago} == 1 ? ' lançamento' : ' lançamentos')">0 lançamentos</small>
+      </div>
+      <div class="card metrica">
+        <span>A vencer</span>
+        <strong th:text="'R$ ' + ${#numbers.formatDecimal(resumo.pendente, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+        <small th:text="${resumo.qtdPendente} + (${resumo.qtdPendente} == 1 ? ' lançamento' : ' lançamentos')">0 lançamentos</small>
+      </div>
+      <div class="card metrica">
+        <span>Atrasado</span>
+        <strong th:text="'R$ ' + ${#numbers.formatDecimal(resumo.atrasado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+        <small th:text="${resumo.qtdAtrasado} + (${resumo.qtdAtrasado} == 1 ? ' lançamento' : ' lançamentos')">0 lançamentos</small>
+      </div>
+      <div class="card metrica metrica--total">
+        <span>Em aberto</span>
+        <strong th:text="'R$ ' + ${#numbers.formatDecimal(resumo.emAberto, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+        <small>A vencer mais atrasado</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-block">
+    <h2>Lançamentos</h2>
+
+    <nav class="filtros" aria-label="Filtrar por situação">
+      <a class="filtro" th:classappend="${filtro == 'TODOS'} ? 'is-ativo'"
+         th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id})}">Todos <small th:text="${resumo.quantidade}">0</small></a>
+      <a class="filtro" th:classappend="${filtro == 'PENDENTE'} ? 'is-ativo'"
+         th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao='PENDENTE')}">A vencer <small th:text="${resumo.qtdPendente}">0</small></a>
+      <a class="filtro" th:classappend="${filtro == 'ATRASADO'} ? 'is-ativo'"
+         th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao='ATRASADO')}">Atrasados <small th:text="${resumo.qtdAtrasado}">0</small></a>
+      <a class="filtro" th:classappend="${filtro == 'PAGO'} ? 'is-ativo'"
+         th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao='PAGO')}">Pagos <small th:text="${resumo.qtdPago}">0</small></a>
+    </nav>
+
+    <div class="card empty" th:if="${!existem}">
+      <svg class="icon"><use href="/img/sprite.svg#i-contas"/></svg>
+      <p>Nenhum lançamento ainda. Gere as parcelas a partir das regras de pagamento.</p>
+    </div>
+
+    <div class="card empty" th:if="${existem and #lists.isEmpty(lancamentos)}">
+      <p>Nenhum lançamento nesta situação.</p>
+    </div>
+
+    <div class="card table-wrap" th:unless="${#lists.isEmpty(lancamentos)}">
+      <table class="tabela tabela--lancamentos tabela--cartoes">
+        <thead>
+          <tr>
+            <th>Conta</th>
+            <th class="col-centro">Vencimento</th>
+            <th class="col-centro">Valor</th>
+            <th class="col-centro">Pagamento</th>
+            <th class="col-centro">Situação</th>
+            <th class="col-acoes"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="l : ${lancamentos}">
+            <td data-label="Conta" th:text="${l.descricao}">Mensal Novembro/26 - Construtora</td>
+            <td class="col-centro" data-label="Vencimento"
+                th:text="${#temporals.format(l.dataVencimento, 'dd/MM/yyyy')}">20/11/2026</td>
+            <td class="col-centro" data-label="Valor"
+                th:text="${'R$ ' + #numbers.formatDecimal(l.valorEfetivo, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+            <td class="col-centro" data-label="Pagamento"
+                th:text="${l.pago ? (l.dataPagamento != null ? #temporals.format(l.dataPagamento, 'dd/MM/yyyy') : 'Sem data') : '-'}">-</td>
+            <td class="col-centro" data-label="Situação">
+              <span class="badge"
+                    th:classappend="${l.situacao.name() == 'PAGO'} ? 'badge-ok' : (${l.situacao.name() == 'ATRASADO'} ? 'badge-danger' : 'badge-neutro')"
+                    th:text="${l.situacao.rotulo}">Pendente</span>
+            </td>
+            <td class="col-acoes">
+              <div class="acoes">
+                <a class="btn btn-sm" th:if="${!l.pago}"
+                   th:href="@{/imoveis/{id}/lancamentos/{lid}/pagamento(id=${imovel.id}, lid=${l.id}, situacao=${filtro}, pagina=${pagina.numero})}">Registrar pagamento</a>
+                <a class="btn btn-sm" th:if="${l.pago}"
+                   th:href="@{/imoveis/{id}/lancamentos/{lid}/pagamento(id=${imovel.id}, lid=${l.id}, situacao=${filtro}, pagina=${pagina.numero})}">Editar</a>
+                <form th:if="${l.pago}"
+                      th:action="@{/imoveis/{id}/lancamentos/{lid}/desfazer(id=${imovel.id}, lid=${l.id}, situacao=${filtro}, pagina=${pagina.numero})}"
+                      method="post" onsubmit="return confirm('Desfazer este pagamento?');">
+                  <button type="submit" class="btn btn-sm">Desfazer</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="paginacao" aria-label="Paginação" th:if="${pagina.total > 0}">
+      <span th:text="'Mostrando ' + ${pagina.inicio} + ' a ' + ${pagina.fim} + ' de ' + ${pagina.total}">Mostrando 1 a 10 de 50</span>
+
+      <div class="paginacao__botoes" th:if="${pagina.totalPaginas > 1}">
+        <a class="pag" th:if="${pagina.temAnterior}"
+           th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao=${filtro}, pagina=${pagina.numero - 1})}">Anterior</a>
+        <span class="pag is-desativado" th:unless="${pagina.temAnterior}">Anterior</span>
+
+        <a class="pag" th:each="p : ${pagina.paginas}"
+           th:classappend="${p == pagina.numero} ? 'is-atual'"
+           th:attr="aria-current=${p == pagina.numero ? 'page' : null}"
+           th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao=${filtro}, pagina=${p})}"
+           th:text="${p}">1</a>
+
+        <a class="pag" th:if="${pagina.temProxima}"
+           th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao=${filtro}, pagina=${pagina.numero + 1})}">Próxima</a>
+        <span class="pag is-desativado" th:unless="${pagina.temProxima}">Próxima</span>
+      </div>
+    </nav>
+  </section>
+
+  <div class="form-actions">
+    <a class="btn" th:href="@{/imoveis/{id}/financeiro(id=${imovel.id})}">Voltar para o Financeiro</a>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gerar lançamentos')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('contas')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Gerar lançamentos</h1>
+      <p th:text="${imovel.nome}">Imóvel</p>
+    </div>
+  </header>
+
+  <div class="alert alert-info">
+    Os lançamentos são criados a partir das regras de pagamento. Os que já existem não são alterados,
+    então é seguro gerar de novo depois de adicionar uma regra. Vencimentos que já passaram entram como
+    atrasados até você registrar o pagamento.
+  </div>
+
+  <div class="card empty" th:if="${#lists.isEmpty(previsao.linhas)}">
+    <svg class="icon"><use href="/img/sprite.svg#i-contas"/></svg>
+    <p>Este imóvel ainda não tem regras de pagamento.</p>
+    <a class="btn" th:href="@{/imoveis/{id}/financeiro(id=${imovel.id})}">Ir para o Financeiro</a>
+  </div>
+
+  <section class="form-block" th:unless="${#lists.isEmpty(previsao.linhas)}">
+    <h2>Prévia</h2>
+    <div class="card table-wrap">
+      <table class="tabela tabela--previa tabela--cartoes">
+        <thead>
+          <tr>
+            <th>Tipo</th>
+            <th>Credor</th>
+            <th class="col-centro">Vencimentos</th>
+            <th class="col-centro">A criar</th>
+            <th class="col-centro">Já existem</th>
+            <th class="col-centro">Valor a criar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="l : ${previsao.linhas}">
+            <td data-label="Tipo" th:text="${l.regra.tipo.rotulo}">Mensal</td>
+            <td data-label="Credor" th:text="${l.regra.credor.nome}">Construtora</td>
+            <td class="col-centro" data-label="Vencimentos"
+                th:text="${l.primeiro == l.ultimo ? #temporals.format(l.primeiro, 'dd/MM/yyyy') : #temporals.format(l.primeiro, 'dd/MM/yyyy') + ' a ' + #temporals.format(l.ultimo, 'dd/MM/yyyy')}">20/11/2026</td>
+            <td class="col-centro" data-label="A criar" th:text="${l.aCriar}">22</td>
+            <td class="col-centro" data-label="Já existem" th:text="${l.existentes}">0</td>
+            <td class="col-centro" data-label="Valor a criar"
+                th:text="${'R$ ' + #numbers.formatDecimal(l.valorACriar, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="grupo__total">
+      Total: <strong th:text="${previsao.totalACriar} + (${previsao.totalACriar} == 1 ? ' lançamento novo' : ' lançamentos novos')">0 lançamentos novos</strong>,
+      <strong th:text="'R$ ' + ${#numbers.formatDecimal(previsao.valorACriar, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>.
+    </p>
+  </section>
+
+  <form th:action="@{/imoveis/{id}/lancamentos/gerar(id=${imovel.id})}" method="post">
+    <div class="form-actions">
+      <a class="btn" th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id})}">Cancelar</a>
+      <button type="submit" class="btn btn-primary" th:disabled="${previsao.totalACriar == 0}">Gerar lançamentos</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

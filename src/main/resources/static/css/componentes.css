@@ -117,4 +117,58 @@
   .tabela--cartoes td::before { content: attr(data-label); color: var(--text-secondary); font-size: 12px; text-align: left; }
   .tabela--cartoes td.col-acoes { width: 100%; justify-content: flex-end; padding-top: 10px; }
   .tabela--cartoes td.col-acoes::before { content: none; }
+
+/* ---------- Contas a pagar: filtros, situação neutra e paginação ---------- */
+.badge-neutro { background: var(--bg-subtle); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--border-strong); }
+
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+.filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  text-decoration: none;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+.filtro small { font-size: 11px; opacity: 0.85; }
+.filtro:hover { background: var(--accent-tint); color: var(--accent-tint-text); }
+.filtro:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.filtro.is-ativo { background: var(--accent); color: var(--text-on-accent); }
+
+.paginacao { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
+.paginacao__botoes { display: flex; gap: 6px; flex-wrap: wrap; }
+.pag {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  text-decoration: none;
+}
+a.pag:hover { background: var(--bg-subtle); }
+a.pag:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pag.is-atual { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); }
+.pag.is-desativado { opacity: 0.45; }
+
+.tabela--lancamentos th:nth-child(1) { width: 30%; }
+.tabela--lancamentos th:nth-child(2) { width: 14%; }
+.tabela--lancamentos th:nth-child(3) { width: 15%; }
+.tabela--lancamentos th:nth-child(4) { width: 14%; }
+.tabela--lancamentos th:nth-child(5) { width: 14%; }
+
+.tabela--previa th:nth-child(1) { width: 12%; }
+.tabela--previa th:nth-child(2) { width: 16%; }
+.tabela--previa th:nth-child(3) { width: 28%; }
+.tabela--previa th:nth-child(4) { width: 12%; }
+.tabela--previa th:nth-child(5) { width: 14%; }
+.tabela--previa th:nth-child(6) { width: 18%; }
 }

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar pagamento')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('contas')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1 th:text="${lancamento.pago} ? 'Editar pagamento' : 'Registrar pagamento'">Registrar pagamento</h1>
+      <p th:text="${lancamento.descricao} + ', vencimento ' + ${#temporals.format(lancamento.dataVencimento, 'dd/MM/yyyy')}">Conta</p>
+    </div>
+  </header>
+
+  <form class="auth-form form-narrow"
+        th:action="@{/imoveis/{id}/lancamentos/{lid}/pagamento(id=${imovel.id}, lid=${lancamento.id}, situacao=${filtro}, pagina=${paginaVolta})}"
+        th:object="${form}" method="post" novalidate>
+
+    <div class="alert alert-info">
+      Valor previsto:
+      <strong th:text="'R$ ' + ${#numbers.formatDecimal(lancamento.valorPrevisto, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+    </div>
+
+    <div class="field">
+      <label for="valorPago">Valor pago</label>
+      <div class="input-money"><span>R$</span>
+        <input type="text" id="valorPago" th:field="*{valorPago}" inputmode="decimal" placeholder="0,00">
+      </div>
+      <span class="field__hint">Deixe em branco para usar o valor previsto.</span>
+      <span class="field__error" th:if="${#fields.hasErrors('valorPago')}" th:errors="*{valorPago}"></span>
+    </div>
+
+    <div class="field">
+      <label for="dataPagamento">Data do pagamento</label>
+      <input type="date" id="dataPagamento" th:field="*{dataPagamento}">
+      <span class="field__hint">Pode ficar em branco para pagamentos antigos, sem data conhecida.</span>
+      <span class="field__error" th:if="${#fields.hasErrors('dataPagamento')}" th:errors="*{dataPagamento}"></span>
+    </div>
+
+    <div class="field">
+      <label for="observacao">Observação</label>
+      <input type="text" id="observacao" th:field="*{observacao}" autocomplete="off">
+      <span class="field__error" th:if="${#fields.hasErrors('observacao')}" th:errors="*{observacao}"></span>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn" th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao=${filtro}, pagina=${paginaVolta})}">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Salvar pagamento</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

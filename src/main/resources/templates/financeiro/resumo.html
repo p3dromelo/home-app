@@ -10,10 +10,13 @@
       <h1>Financeiro</h1>
       <p th:text="${imovel.nome}">Imóvel</p>
     </div>
-    <a class="btn btn-primary" th:href="@{/imoveis/{id}/financeiro/regras/nova(id=${imovel.id})}">
-      <svg class="icon icon-sm"><use href="/img/sprite.svg#i-mais"/></svg>
-      Nova regra
-    </a>
+    <div class="acoes">
+      <a class="btn" th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id})}">Contas a pagar</a>
+      <a class="btn btn-primary" th:href="@{/imoveis/{id}/financeiro/regras/nova(id=${imovel.id})}">
+        <svg class="icon icon-sm"><use href="/img/sprite.svg#i-mais"/></svg>
+        Nova regra
+      </a>
+    </div>
   </header>
 
   <ol th:replace="~{fragments/layout :: stepper(2, ${imovel.id})}"></ol>

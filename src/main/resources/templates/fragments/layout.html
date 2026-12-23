@@ -23,7 +23,7 @@
     <svg class="icon"><use href="/img/sprite.svg#i-painel"/></svg>
     <span class="sr-only">Painel</span>
   </a>
-  <a class="side-link" href="#" aria-disabled="true" title="Contas a pagar (em breve)">
+  <a class="side-link" th:href="@{/contas}" th:classappend="${ativo == 'contas'} ? 'is-active'" title="Contas a pagar">
     <svg class="icon"><use href="/img/sprite.svg#i-contas"/></svg>
     <span class="sr-only">Contas a pagar</span>
   </a>
