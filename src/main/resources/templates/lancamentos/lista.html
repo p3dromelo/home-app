@@ -90,6 +90,7 @@
             <td class="col-centro" data-label="Valor"
                 th:text="${'R$ ' + #numbers.formatDecimal(l.valorEfetivo, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
             <td class="col-centro" data-label="Pagamento"
+                th:classappend="${!l.pago} ? 'sem-pagamento'"
                 th:text="${l.pago ? (l.dataPagamento != null ? #temporals.format(l.dataPagamento, 'dd/MM/yyyy') : 'Sem data') : '-'}">-</td>
             <td class="col-centro" data-label="Situação">
               <span class="badge"
@@ -122,7 +123,9 @@
            th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao=${filtro}, pagina=${pagina.numero - 1})}">Anterior</a>
         <span class="pag is-desativado" th:unless="${pagina.temAnterior}">Anterior</span>
 
-        <a class="pag" th:each="p : ${pagina.paginas}"
+        <span class="pag-resumo" th:text="'Página ' + ${pagina.numero} + ' de ' + ${pagina.totalPaginas}">Página 1 de 5</span>
+
+        <a class="pag pag--numero" th:each="p : ${pagina.paginas}"
            th:classappend="${p == pagina.numero} ? 'is-atual'"
            th:attr="aria-current=${p == pagina.numero ? 'page' : null}"
            th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao=${filtro}, pagina=${p})}"

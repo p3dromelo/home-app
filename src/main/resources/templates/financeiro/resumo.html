@@ -23,7 +23,40 @@
 
   <div class="alert alert-ok" th:if="${param.salva}">Regra salva.</div>
   <div class="alert alert-info" th:if="${param.excluida}">Regra excluída.</div>
-
+  <section class="form-block">
+    <div class="grupo__cabecalho">
+      <h2>Dados do cadastro</h2>
+      <a class="btn btn-sm" th:href="@{/imoveis/{id}/editar(id=${imovel.id})}">Editar dados</a>
+    </div>
+    <div class="card cadastro-resumo">
+      <dl>
+        <div>
+          <dt>Valor total</dt>
+          <dd th:text="'R$ ' + ${#numbers.formatDecimal(imovel.valorTotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+        </div>
+        <div>
+          <dt>Valor financiado</dt>
+          <dd th:text="'R$ ' + ${#numbers.formatDecimal(imovel.valorFinanciado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+        </div>
+        <div>
+          <dt>Ato</dt>
+          <dd th:text="${imovel.valorAto != null ? 'R$ ' + #numbers.formatDecimal(imovel.valorAto, 1, 'POINT', 2, 'COMMA') + (imovel.dataAto != null ? ' em ' + #temporals.format(imovel.dataAto, 'dd/MM/yyyy') : '') : 'Não informado'}">Não informado</dd>
+        </div>
+        <div>
+          <dt>Mensal</dt>
+          <dd th:text="${imovel.valorMensal != null ? 'R$ ' + #numbers.formatDecimal(imovel.valorMensal, 1, 'POINT', 2, 'COMMA') + (imovel.mensaisAte != null ? ', até ' + #temporals.format(imovel.mensaisAte, 'MM/yyyy') : '') : 'Não informado'}">Não informado</dd>
+        </div>
+        <div>
+          <dt>Anual</dt>
+          <dd th:text="${imovel.possuiAnuais and imovel.valorAnual != null ? 'R$ ' + #numbers.formatDecimal(imovel.valorAnual, 1, 'POINT', 2, 'COMMA') + (mesAnualNome != null ? ', em ' + mesAnualNome : '') : 'Não possui'}">Não possui</dd>
+        </div>
+        <div>
+          <dt>Taxa na entrega</dt>
+          <dd th:text="${imovel.possuiTaxaEntrega and imovel.valorTaxaEntrega != null ? 'R$ ' + #numbers.formatDecimal(imovel.valorTaxaEntrega, 1, 'POINT', 2, 'COMMA') : 'Não possui'}">Não possui</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
   <section class="form-block">
     <h2>Totais previstos</h2>
     <div class="metricas">

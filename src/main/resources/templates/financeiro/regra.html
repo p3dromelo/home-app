@@ -12,9 +12,19 @@
     </div>
   </header>
 
-  <form class="auth-form form-narrow"
+  <form id="form-regra" class="auth-form form-narrow"
         th:action="${form.id == null} ? @{/imoveis/{id}/financeiro/regras(id=${imovel.id})} : @{/imoveis/{id}/financeiro/regras/{rid}(id=${imovel.id}, rid=${form.id})}"
-        th:object="${form}" method="post" novalidate>
+        th:object="${form}" method="post" novalidate
+        th:data-novo="${form.id == null}"
+        th:data-ato-cadastro="${imovel.valorAto}"
+        th:data-ato-distribuido="${distribuido['ATO']}"
+        th:data-ato-data="${#temporals.format(imovel.dataAto, 'yyyy-MM-dd')}"
+        th:data-mensal-cadastro="${imovel.valorMensal}"
+        th:data-mensal-distribuido="${distribuido['MENSAL']}"
+        th:data-mensal-fim="${#temporals.format(imovel.mensaisAte, 'yyyy-MM')}"
+        th:data-anual-cadastro="${imovel.possuiAnuais ? imovel.valorAnual : null}"
+        th:data-anual-distribuido="${distribuido['ANUAL']}"
+        th:data-anual-mes="${imovel.possuiAnuais ? imovel.mesAnual : null}">
 
     <div class="field">
       <label for="tipo">Tipo</label>
@@ -23,6 +33,7 @@
         <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.rotulo}">Mensal</option>
       </select>
       <output id="dica-tipo" class="field__hint" aria-live="polite"></output>
+      <output id="dica-cadastro" class="field__hint dica-cadastro" aria-live="polite"></output>
       <span class="field__error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></span>
     </div>
 

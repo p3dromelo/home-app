@@ -80,6 +80,23 @@ public class FinanceiroService {
         regraRepository.delete(buscarRegra(imovelId, regraId));
     }
 
+    /** Soma dos valores por parcela já distribuídos entre os credores, por tipo de regra. */
+    @Transactional(readOnly = true)
+    public Map<String, BigDecimal> distribuido(Long imovelId, Long ignorarRegraId) {
+        Map<String, BigDecimal> mapa = new LinkedHashMap<>();
+        for (TipoPagamento t : TipoPagamento.values()) {
+            mapa.put(t.name(), BigDecimal.ZERO);
+        }
+        for (RegraPagamento r : regraRepository.findByImovelId(imovelId)) {
+            if (ignorarRegraId != null && ignorarRegraId.equals(r.getId())) {
+                continue;
+            }
+            mapa.merge(r.getTipo().name(), naoNulo(r.getValor()), BigDecimal::add);
+        }
+        return mapa;
+    }
+
+
     /** Agrupa as regras (já ordenadas por tipo) para exibir cada tipo com o seu subtotal. */
     public List<GrupoRegras> agrupar(List<RegraPagamento> regras) {
         Map<TipoPagamento, GrupoRegras> grupos = new LinkedHashMap<>();
