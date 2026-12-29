@@ -52,6 +52,8 @@
 .tabela .col-num { text-align: right; font-variant-numeric: tabular-nums; }
 .tabela .col-acoes { width: 1%; text-align: right; }
 
+.tabela__detalhe { margin-left: 4px; font-size: 12px; color: var(--text-secondary); }
+
 /* Distribuição das colunas (soma 100%) */
 .tabela--regras th:nth-child(1) { width: 22%; }
 .tabela--regras th:nth-child(2) { width: 19%; }
