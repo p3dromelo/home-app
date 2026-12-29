@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Alterar lançamento')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('contas')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Alterar lançamento</h1>
+      <p th:text="${lancamento.descricao}">Conta</p>
+    </div>
+  </header>
+
+  <div class="alert alert-info" th:if="${lancamento.pago}">
+    Este lançamento está pago. Desfaça o pagamento na lista para poder alterar.
+  </div>
+
+  <form class="auth-form form-narrow" th:unless="${lancamento.pago}"
+        th:action="@{/imoveis/{id}/lancamentos/{lid}/editar(id=${imovel.id}, lid=${lancamento.id}, situacao=${filtro}, pagina=${paginaVolta})}"
+        th:object="${form}" method="post" novalidate>
+
+    <div class="alert alert-error" role="alert" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+
+    <div class="field">
+      <label for="valor">Valor</label>
+      <div class="input-money"><span>R$</span>
+        <input type="text" id="valor" th:field="*{valor}" inputmode="decimal" placeholder="0,00">
+      </div>
+      <span class="field__error" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></span>
+    </div>
+
+    <div class="field">
+      <label for="vencimento">Vencimento</label>
+      <input type="date" id="vencimento" th:field="*{vencimento}">
+      <span class="field__error" th:if="${#fields.hasErrors('vencimento')}" th:errors="*{vencimento}"></span>
+    </div>
+
+    <div class="field">
+      <label for="motivo">Motivo da alteração</label>
+      <input type="text" id="motivo" th:field="*{motivo}" autocomplete="off" maxlength="200"
+             placeholder="Ex.: correção do valor do boleto">
+      <span class="field__error" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}"></span>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn" th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao=${filtro}, pagina=${paginaVolta})}">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Salvar alteração</button>
+    </div>
+  </form>
+
+  <section class="form-block">
+    <h2>Histórico de alterações</h2>
+
+    <div class="card empty" th:if="${#lists.isEmpty(historico)}">
+      <p>Nenhuma alteração até agora.</p>
+    </div>
+
+    <div class="card table-wrap" th:unless="${#lists.isEmpty(historico)}">
+      <table class="tabela tabela--cartoes">
+        <thead>
+          <tr>
+            <th>Quando</th>
+            <th>Valor</th>
+            <th>Vencimento</th>
+            <th>Motivo</th>
+            <th>Quem</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="a : ${historico}">
+            <td data-label="Quando" th:text="${#temporals.format(a.criadoEm, 'dd/MM/yyyy HH:mm')}">01/01/2027 10:00</td>
+            <td data-label="Valor"
+                th:text="${a.valorAnterior == a.valorNovo ? 'Sem mudança' : 'De R$ ' + #numbers.formatDecimal(a.valorAnterior, 1, 'POINT', 2, 'COMMA') + ' para R$ ' + #numbers.formatDecimal(a.valorNovo, 1, 'POINT', 2, 'COMMA')}">-</td>
+            <td data-label="Vencimento"
+                th:text="${a.vencimentoAnterior == a.vencimentoNovo ? 'Sem mudança' : 'De ' + #temporals.format(a.vencimentoAnterior, 'dd/MM/yyyy') + ' para ' + #temporals.format(a.vencimentoNovo, 'dd/MM/yyyy')}">-</td>
+            <td data-label="Motivo" th:text="${a.motivo}">Motivo</td>
+            <td data-label="Quem" th:text="${a.usuario}">usuario@exemplo.com</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <a class="btn" th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao=${filtro}, pagina=${paginaVolta})}">Voltar para a lista</a>
+  </div>
+</main>
+</body>
+</html>

@@ -103,6 +103,7 @@ public class LancamentoService {
                     l.setTipo(r.getTipo());
                     l.setCompetencia(vencimento.withDayOfMonth(1));
                     l.setDataVencimento(vencimento);
+                    l.setDataOriginal(vencimento);
                     l.setValorPrevisto(r.getValor());
                     lancamentoRepository.save(l);
                     criados++;
@@ -166,7 +167,7 @@ public class LancamentoService {
         Set<String> chaves = new HashSet<>();
         for (Lancamento l : lancamentoRepository.findByImovelIdOrderByDataVencimentoAscIdAsc(imovelId)) {
             if (l.getRegra() != null) {
-                chaves.add(chave(l.getRegra().getId(), l.getDataVencimento()));
+                chaves.add(chave(l.getRegra().getId(), l.getDataOriginal()));
             }
         }
         return chaves;

@@ -10,16 +10,22 @@
       <h1>Contas a pagar</h1>
       <p th:text="${imovel.nome}">Imóvel</p>
     </div>
-    <a class="btn btn-primary" th:href="@{/imoveis/{id}/lancamentos/gerar(id=${imovel.id})}">
-      <svg class="icon icon-sm"><use href="/img/sprite.svg#i-mais"/></svg>
-      Gerar lançamentos
-    </a>
+       <div class="acoes">
+      <a class="btn" th:href="@{/imoveis/{id}/lancamentos/reajuste(id=${imovel.id})}">Reajuste em lote</a>
+      <a class="btn btn-primary" th:href="@{/imoveis/{id}/lancamentos/gerar(id=${imovel.id})}">
+        <svg class="icon icon-sm"><use href="/img/sprite.svg#i-mais"/></svg>
+        Gerar lançamentos
+      </a>
+    </div>
   </header>
 
   <div class="alert alert-ok" th:if="${param.gerados}"
        th:text="${param.gerados[0] == '0'} ? 'Nenhum lançamento novo: tudo já estava gerado.' : ${param.gerados[0]} + ' lançamentos gerados.'"></div>
   <div class="alert alert-ok" th:if="${param.pago}">Pagamento registrado.</div>
   <div class="alert alert-info" th:if="${param.desfeito}">Pagamento desfeito.</div>
+    <div class="alert alert-ok" th:if="${param.alterado}">Lançamento alterado.</div>
+  <div class="alert alert-ok" th:if="${param.reajustados}"
+       th:text="${param.reajustados[0]} + ' lançamentos reajustados.'"></div>
 
   <section class="form-block">
     <h2>Resumo</h2>
@@ -101,6 +107,9 @@
               <div class="acoes">
                 <a class="btn btn-sm" th:if="${!l.pago}"
                    th:href="@{/imoveis/{id}/lancamentos/{lid}/pagamento(id=${imovel.id}, lid=${l.id}, situacao=${filtro}, pagina=${pagina.numero})}">Registrar pagamento</a>
+                <a class="btn btn-sm"
+                   th:href="@{/imoveis/{id}/lancamentos/{lid}/editar(id=${imovel.id}, lid=${l.id}, situacao=${filtro}, pagina=${pagina.numero})}"
+                   th:text="${l.pago ? 'Histórico' : 'Alterar'}">Alterar</a>
                 <a class="btn btn-sm" th:if="${l.pago}"
                    th:href="@{/imoveis/{id}/lancamentos/{lid}/pagamento(id=${imovel.id}, lid=${l.id}, situacao=${filtro}, pagina=${pagina.numero})}">Editar</a>
                 <form th:if="${l.pago}"

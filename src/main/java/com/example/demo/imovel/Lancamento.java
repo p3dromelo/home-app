@@ -40,6 +40,9 @@ public class Lancamento {
     @Column(name = "data_vencimento", nullable = false)
     private LocalDate dataVencimento;
 
+    @Column(name = "data_original", nullable = false)
+    private LocalDate dataOriginal;
+
     @Column(name = "valor_previsto", nullable = false)
     private BigDecimal valorPrevisto;
 
@@ -122,6 +125,9 @@ public class Lancamento {
 
     public LocalDate getDataVencimento() { return dataVencimento; }
     public void setDataVencimento(LocalDate dataVencimento) { this.dataVencimento = dataVencimento; }
+
+    public LocalDate getDataOriginal() { return dataOriginal; }
+    public void setDataOriginal(LocalDate dataOriginal) { this.dataOriginal = dataOriginal; }
 
     public BigDecimal getValorPrevisto() { return valorPrevisto; }
     public void setValorPrevisto(BigDecimal valorPrevisto) { this.valorPrevisto = valorPrevisto; }

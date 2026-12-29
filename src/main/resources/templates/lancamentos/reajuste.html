@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reajuste em lote')}"></head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('contas')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Reajuste em lote</h1>
+      <p th:text="${imovel.nome}">Imóvel</p>
+    </div>
+  </header>
+
+  <div class="alert alert-info">
+    Altera de uma vez as parcelas em aberto de um credor, a partir de um vencimento.
+    Parcelas pagas não mudam, e cada alteração fica registrada no histórico.
+  </div>
+
+  <div class="alert alert-error" role="alert" th:if="${aviso != null}" th:text="${aviso}"></div>
+
+  <form class="form-block" th:action="@{/imoveis/{id}/lancamentos/reajuste(id=${imovel.id})}"
+        th:object="${form}" method="post" novalidate>
+
+    <div class="auth-form form-narrow">
+      <div class="field">
+        <label for="credorId">Credor</label>
+        <select id="credorId" th:field="*{credorId}">
+          <option value="">Escolha</option>
+          <option th:each="c : ${credores}" th:value="${c.id}" th:text="${c.nome}">Construtora</option>
+        </select>
+        <span class="field__error" th:if="${#fields.hasErrors('credorId')}" th:errors="*{credorId}"></span>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="tipo">Tipo</label>
+          <select id="tipo" th:field="*{tipo}">
+            <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.rotulo}">Mensal</option>
+          </select>
+          <span class="field__error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></span>
+        </div>
+        <div class="field">
+          <label for="desde">Vencimentos a partir de</label>
+          <input type="date" id="desde" th:field="*{desde}">
+          <span class="field__error" th:if="${#fields.hasErrors('desde')}" th:errors="*{desde}"></span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="modo">Como reajustar</label>
+        <select id="modo" th:field="*{modo}">
+          <option th:each="m : ${modos}" th:value="${m}" th:text="${m.rotulo}">Novo valor</option>
+        </select>
+      </div>
+
+      <div class="field" data-modo="VALOR">
+        <label for="valor">Novo valor por parcela</label>
+        <div class="input-money"><span>R$</span>
+          <input type="text" id="valor" th:field="*{valor}" inputmode="decimal" placeholder="0,00">
+        </div>
+        <span class="field__error" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></span>
+      </div>
+
+      <div class="field" data-modo="PERCENTUAL">
+        <label for="percentual">Percentual (%)</label>
+        <input type="text" id="percentual" th:field="*{percentual}" inputmode="decimal" placeholder="Ex.: 4,5">
+        <span class="field__hint">Use um número negativo para reduzir.</span>
+        <span class="field__error" th:if="${#fields.hasErrors('percentual')}" th:errors="*{percentual}"></span>
+      </div>
+
+      <div class="field">
+        <label for="motivo">Motivo do reajuste</label>
+        <input type="text" id="motivo" th:field="*{motivo}" autocomplete="off" maxlength="200">
+        <span class="field__error" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}"></span>
+      </div>
+
+      <input type="hidden" name="assinatura" th:if="${previa != null}" th:value="${assinatura}">
+
+      <div class="form-actions">
+        <a class="btn" th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id})}">Cancelar</a>
+        <button type="submit" class="btn" name="acao" value="previa">Ver prévia</button>
+      </div>
+    </div>
+
+    <section class="form-block" th:if="${previa != null}">
+      <h2>Prévia</h2>
+
+      <div class="card empty" th:if="${previa.quantidade == 0}">
+        <p>Nenhuma parcela em aberto mudaria com esses dados.</p>
+      </div>
+
+      <div class="metricas" th:if="${previa.quantidade > 0}">
+        <div class="card metrica">
+          <span>Parcelas</span>
+          <strong th:text="${previa.quantidade}">0</strong>
+        </div>
+        <div class="card metrica">
+          <span>Total atual</span>
+          <strong th:text="'R$ ' + ${#numbers.formatDecimal(previa.totalAtual, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+        </div>
+        <div class="card metrica">
+          <span>Total novo</span>
+          <strong th:text="'R$ ' + ${#numbers.formatDecimal(previa.totalNovo, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+        </div>
+        <div class="card metrica metrica--total">
+          <span>Diferença</span>
+          <strong th:text="'R$ ' + ${#numbers.formatDecimal(previa.diferenca, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="card table-wrap" th:if="${previa.quantidade > 0}">
+        <table class="tabela tabela--cartoes">
+          <thead>
+            <tr>
+              <th>Conta</th>
+              <th class="col-centro">Vencimento</th>
+              <th class="col-centro">Valor atual</th>
+              <th class="col-centro">Novo valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p : ${previa.primeiras}">
+              <td data-label="Conta" th:text="${p.lancamento.descricao}">Conta</td>
+              <td class="col-centro" data-label="Vencimento"
+                  th:text="${#temporals.format(p.lancamento.dataVencimento, 'dd/MM/yyyy')}">01/01/2027</td>
+              <td class="col-centro" data-label="Valor atual"
+                  th:text="${'R$ ' + #numbers.formatDecimal(p.lancamento.valorPrevisto, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+              <td class="col-centro" data-label="Novo valor"
+                  th:text="${'R$ ' + #numbers.formatDecimal(p.valorNovo, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="grupo__total" th:if="${previa.restantes > 0}"
+         th:text="'E mais ' + ${previa.restantes} + ' parcelas.'">E mais parcelas.</p>
+
+      <div class="form-actions" th:if="${previa.quantidade > 0}">
+        <button type="submit" class="btn btn-primary" name="acao" value="confirmar"
+                onclick="return confirm('Aplicar o reajuste? Cada alteração ficará no histórico.');">Confirmar reajuste</button>
+      </div>
+    </section>
+  </form>
+</main>
+
+<script src="/js/reajuste-form.js"></script>
+</body>
+</html>
