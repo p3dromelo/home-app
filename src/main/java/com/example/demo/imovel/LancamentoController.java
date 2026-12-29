@@ -25,9 +25,11 @@ public class LancamentoController {
     private static final String ATTR_LANCAMENTO = "lancamento";
 
     private final LancamentoService service;
+    private final ComprovanteService comprovanteService;
 
-    public LancamentoController(LancamentoService service) {
+    public LancamentoController(LancamentoService service, ComprovanteService comprovanteService) {
         this.service = service;
+        this.comprovanteService = comprovanteService;
     }
 
     @GetMapping
@@ -42,6 +44,7 @@ public class LancamentoController {
         model.addAttribute(ATTR_IMOVEL, service.buscarImovel(imovelId));
         model.addAttribute("lancamentos", pagAtual.getItens());
         model.addAttribute("pagina", pagAtual);
+        model.addAttribute("anexos", comprovanteService.contar(pagAtual.getItens()));
         model.addAttribute("resumo", service.resumir(todos));
         model.addAttribute("filtro", filtro == null ? "TODOS" : filtro.name());
         model.addAttribute("existem", !todos.isEmpty());

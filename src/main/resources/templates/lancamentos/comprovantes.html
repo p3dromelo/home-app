@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Comprovantes')}">
+  <title>Comprovantes| Home App</title>  
+</head>
+<body class="app">
+<nav th:replace="~{fragments/layout :: sidebar('contas')}"></nav>
+
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Comprovantes</h1>
+      <p th:text="${lancamento.descricao}">Conta</p>
+    </div>
+  </header>
+
+  <div class="alert alert-ok" th:if="${param.anexado}">Arquivo anexado.</div>
+  <div class="alert alert-info" th:if="${param.excluido}">Arquivo excluído.</div>
+  <div class="alert alert-error" role="alert" th:if="${erro != null}" th:text="${erro}"></div>
+
+  <form id="form-anexo" class="auth-form form-narrow" method="post" enctype="multipart/form-data"
+        th:action="@{/imoveis/{id}/lancamentos/{lid}/comprovantes(id=${imovel.id}, lid=${lancamento.id}, situacao=${filtro}, pagina=${paginaVolta})}">
+    <div class="field">
+      <label for="arquivo">Arquivo</label>
+      <input type="file" id="arquivo" name="arquivo" required
+             accept="application/pdf,image/jpeg,image/png,image/webp">
+      <span class="field__hint">PDF ou foto (JPG, PNG, WEBP), até 10 MB.</span>
+      <span class="field__error" id="aviso-tamanho" aria-live="polite"></span>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <svg class="icon icon-sm"><use href="/img/sprite.svg#i-enviar"/></svg>
+        Anexar
+      </button>
+    </div>
+  </form>
+
+  <section class="form-block">
+    <h2>Arquivos anexados</h2>
+
+    <div class="card empty" th:if="${#lists.isEmpty(comprovantes)}">
+      <svg class="icon"><use href="/img/sprite.svg#i-anexo"/></svg>
+      <p>Nenhum arquivo anexado a este lançamento.</p>
+    </div>
+
+    <div class="card table-wrap" th:unless="${#lists.isEmpty(comprovantes)}">
+      <table class="tabela tabela--cartoes">
+        <thead>
+          <tr>
+            <th>Arquivo</th>
+            <th class="col-centro">Tamanho</th>
+            <th class="col-centro">Enviado em</th>
+            <th>Quem</th>
+            <th class="col-acoes"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${comprovantes}">
+            <td class="quebra" data-label="Arquivo" th:text="${c.nomeOriginal}">boleto.pdf</td>
+            <td class="col-centro" data-label="Tamanho" th:text="${c.tamanhoFormatado}">120 KB</td>
+            <td class="col-centro" data-label="Enviado em"
+                th:text="${#temporals.format(c.criadoEm, 'dd/MM/yyyy HH:mm')}">01/01/2027 10:00</td>
+            <td class="quebra" data-label="Quem" th:text="${c.usuario}">usuario@exemplo.com</td>
+            <td class="col-acoes">
+              <div class="acoes">
+                <a class="btn-icone" title="Ver" aria-label="Ver arquivo" target="_blank" rel="noopener"
+                   th:href="@{/imoveis/{id}/lancamentos/{lid}/comprovantes/{cid}(id=${imovel.id}, lid=${lancamento.id}, cid=${c.id})}">
+                  <svg class="icon icon-sm"><use href="/img/sprite.svg#i-ver"/></svg>
+                </a>
+                <form method="post" onsubmit="return confirm('Excluir este arquivo?');"
+                      th:action="@{/imoveis/{id}/lancamentos/{lid}/comprovantes/{cid}/excluir(id=${imovel.id}, lid=${lancamento.id}, cid=${c.id}, situacao=${filtro}, pagina=${paginaVolta})}">
+                  <button type="submit" class="btn-icone btn-icone--danger" title="Excluir" aria-label="Excluir arquivo">
+                    <svg class="icon icon-sm"><use href="/img/sprite.svg#i-excluir"/></svg>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <a class="btn" th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id}, situacao=${filtro}, pagina=${paginaVolta})}">Voltar para a lista</a>
+  </div>
+</main>
+
+<script src="/js/comprovante.js"></script>
+</body>
+</html>
