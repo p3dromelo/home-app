@@ -314,3 +314,24 @@
     transition: none;
   }
 }
+
+/* ---------- Hover dos botões de ação dentro de tabelas ---------- */
+.tabela tbody tr:hover .acoes .btn,
+.tabela tbody tr:hover .acoes .btn-icone {
+  background: var(--bg-card);
+}
+
+.tabela .acoes .btn:hover,
+.tabela .acoes .btn-icone:hover {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent-tint-text);
+}
+
+.tabela .acoes form[data-confirm] .btn:hover,
+.tabela .acoes .btn-danger:hover,
+.tabela .acoes .btn-icone--danger:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger-text);
+  color: var(--danger-text);
+}

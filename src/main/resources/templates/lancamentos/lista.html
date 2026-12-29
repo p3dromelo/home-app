@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Contas a pagar')}"></head>
+<head th:replace="~{fragments/layout :: head('Contas a pagar')}">
+  <title>Contas a pagar | Home App</title>
+</head>
 <body class="app">
-<nav th:replace="~{fragments/layout :: sidebar('contas')}"></nav>
+<nav th:replace="~{fragments/layout :: sidebar('contas')}" aria-label="Navegação principal"></nav>
 
 <main class="page">
   <header class="page-header">
@@ -10,10 +12,10 @@
       <h1>Contas a pagar</h1>
       <p th:text="${imovel.nome}">Imóvel</p>
     </div>
-       <div class="acoes">
+    <div class="acoes">
       <a class="btn" th:href="@{/imoveis/{id}/lancamentos/reajuste(id=${imovel.id})}">Reajuste em lote</a>
       <a class="btn btn-primary" th:href="@{/imoveis/{id}/lancamentos/gerar(id=${imovel.id})}">
-        <svg class="icon icon-sm"><use href="/img/sprite.svg#i-mais"/></svg>
+        <svg class="icon icon-sm" aria-hidden="true"><use href="/img/sprite.svg#i-mais"/></svg>
         Gerar lançamentos
       </a>
     </div>
@@ -23,14 +25,14 @@
        th:text="${param.gerados[0] == '0'} ? 'Nenhum lançamento novo: tudo já estava gerado.' : ${param.gerados[0]} + ' lançamentos gerados.'"></div>
   <div class="alert alert-ok" th:if="${param.pago}">Pagamento registrado.</div>
   <div class="alert alert-info" th:if="${param.desfeito}">Pagamento desfeito.</div>
-    <div class="alert alert-ok" th:if="${param.alterado}">Lançamento alterado.</div>
+  <div class="alert alert-ok" th:if="${param.alterado}">Lançamento alterado.</div>
   <div class="alert alert-ok" th:if="${param.reajustados}"
        th:text="${param.reajustados[0]} + ' lançamentos reajustados.'"></div>
 
   <section class="form-block">
     <h2>Resumo</h2>
     <div class="metricas">
-      <div class="card metrica">
+      <div class="card metrica" th:classappend="${resumo.qtdPago > 0} ? 'metrica--pago'">
         <span>Pago</span>
         <strong th:text="'R$ ' + ${#numbers.formatDecimal(resumo.pago, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
         <small th:text="${resumo.qtdPago} + (${resumo.qtdPago} == 1 ? ' lançamento' : ' lançamentos')">0 lançamentos</small>
@@ -40,7 +42,7 @@
         <strong th:text="'R$ ' + ${#numbers.formatDecimal(resumo.pendente, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
         <small th:text="${resumo.qtdPendente} + (${resumo.qtdPendente} == 1 ? ' lançamento' : ' lançamentos')">0 lançamentos</small>
       </div>
-      <div class="card metrica">
+      <div class="card metrica" th:classappend="${resumo.qtdAtrasado > 0} ? 'metrica--atraso'">
         <span>Atrasado</span>
         <strong th:text="'R$ ' + ${#numbers.formatDecimal(resumo.atrasado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
         <small th:text="${resumo.qtdAtrasado} + (${resumo.qtdAtrasado} == 1 ? ' lançamento' : ' lançamentos')">0 lançamentos</small>
@@ -49,6 +51,85 @@
         <span>Em aberto</span>
         <strong th:text="'R$ ' + ${#numbers.formatDecimal(resumo.emAberto, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
         <small>A vencer mais atrasado</small>
+      </div>
+    </div>
+
+    <div class="card progresso-card"
+         th:if="${existem and ((resumo.pago != null and resumo.pago.signum() > 0) or (resumo.emAberto != null and resumo.emAberto.signum() > 0))}"
+         th:with="
+           pago=${resumo.pago != null ? resumo.pago.doubleValue() : 0.0},
+           pendente=${resumo.pendente != null ? resumo.pendente.doubleValue() : 0.0},
+           atrasado=${resumo.atrasado != null ? resumo.atrasado.doubleValue() : 0.0},
+           total=${pago + pendente + atrasado},
+           base=${total > 0 ? total : 1.0},
+           pctPagoBruto=${(pago * 100.0) / base},
+           pctPago=${pctPagoBruto > 100.0 ? 100.0 : (pctPagoBruto < 0.0 ? 0.0 : pctPagoBruto)},
+           pctPendente=${(pendente * 100.0) / base},
+           pctAtrasado=${(atrasado * 100.0) / base}">
+
+      <div class="progresso-anel"
+           th:classappend="${pctPago <= 0} ? 'is-vazio'"
+           th:style="'--pct: ' + ${#numbers.formatDecimal(pctPago, 1, 2, 'POINT')}">
+        <svg class="progresso-anel__svg" viewBox="0 0 44 44" aria-hidden="true">
+          <circle class="progresso-anel__trilha" cx="22" cy="22" r="18" pathLength="100"/>
+          <circle class="progresso-anel__valor" cx="22" cy="22" r="18" pathLength="100"/>
+        </svg>
+        <div class="progresso-anel__texto">
+          <strong th:text="${#numbers.formatInteger(pctPago, 1)} + '%'">0%</strong>
+          <span>pago</span>
+        </div>
+      </div>
+
+      <div class="progresso-corpo">
+        <div class="progresso-cabecalho">
+          <h3>Evolução dos pagamentos</h3>
+          <span>
+            <strong th:text="'R$ ' + ${#numbers.formatDecimal(pago, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+            de
+            <span th:text="'R$ ' + ${#numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+          </span>
+        </div>
+
+        <div class="progresso-barra" aria-hidden="true">
+          <div class="progresso-barra__seg progresso-cor--pago"
+               th:if="${pago > 0}"
+               th:style="'--pct: ' + ${#numbers.formatDecimal(pctPago, 1, 2, 'POINT')}"></div>
+          <div class="progresso-barra__seg progresso-cor--pendente"
+               th:if="${pendente > 0}"
+               th:style="'--pct: ' + ${#numbers.formatDecimal(pctPendente, 1, 2, 'POINT')}"></div>
+          <div class="progresso-barra__seg progresso-cor--atrasado"
+               th:if="${atrasado > 0}"
+               th:style="'--pct: ' + ${#numbers.formatDecimal(pctAtrasado, 1, 2, 'POINT')}"></div>
+        </div>
+
+        <ul class="progresso-legenda">
+          <li>
+            <span class="progresso-legenda__cor progresso-cor--pago" aria-hidden="true"></span>
+            Pago:
+            <strong th:text="'R$ ' + ${#numbers.formatDecimal(pago, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+            <span th:text="'(' + ${#numbers.formatDecimal(pctPago, 1, 1, 'COMMA')} + '%)'">(0,0%)</span>
+          </li>
+          <li>
+            <span class="progresso-legenda__cor progresso-cor--pendente" aria-hidden="true"></span>
+            A vencer:
+            <strong th:text="'R$ ' + ${#numbers.formatDecimal(pendente, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+            <span th:text="'(' + ${#numbers.formatDecimal(pctPendente, 1, 1, 'COMMA')} + '%)'">(0,0%)</span>
+          </li>
+          <li th:if="${atrasado > 0}">
+            <span class="progresso-legenda__cor progresso-cor--atrasado" aria-hidden="true"></span>
+            Atrasado:
+            <strong th:text="'R$ ' + ${#numbers.formatDecimal(atrasado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+            <span th:text="'(' + ${#numbers.formatDecimal(pctAtrasado, 1, 1, 'COMMA')} + '%)'">(0,0%)</span>
+          </li>
+        </ul>
+
+        <p class="progresso-nota progresso-nota--ok"
+           th:if="${resumo.quantidade > 0 and resumo.qtdPago == resumo.quantidade}">
+          Todos os lançamentos foram quitados.
+        </p>
+        <p class="progresso-nota"
+           th:unless="${resumo.quantidade > 0 and resumo.qtdPago == resumo.quantidade}"
+           th:text="${resumo.qtdPago} + ' de ' + ${resumo.quantidade} + (${resumo.quantidade} == 1 ? ' lançamento quitado.' : ' lançamentos quitados.')"></p>
       </div>
     </div>
   </section>
@@ -68,7 +149,7 @@
     </nav>
 
     <div class="card empty" th:if="${!existem}">
-      <svg class="icon"><use href="/img/sprite.svg#i-contas"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-contas"/></svg>
       <p>Nenhum lançamento ainda. Gere as parcelas a partir das regras de pagamento.</p>
     </div>
 
@@ -114,7 +195,10 @@
                    th:href="@{/imoveis/{id}/lancamentos/{lid}/pagamento(id=${imovel.id}, lid=${l.id}, situacao=${filtro}, pagina=${pagina.numero})}">Editar</a>
                 <form th:if="${l.pago}"
                       th:action="@{/imoveis/{id}/lancamentos/{lid}/desfazer(id=${imovel.id}, lid=${l.id}, situacao=${filtro}, pagina=${pagina.numero})}"
-                      method="post" onsubmit="return confirm('Desfazer este pagamento?');">
+                      method="post"
+                      data-confirm="Desfazer este pagamento? O lançamento voltará para a situação em aberto."
+                      data-confirm-titulo="Desfazer pagamento"
+                      data-confirm-botao="Desfazer">
                   <button type="submit" class="btn btn-sm">Desfazer</button>
                 </form>
               </div>
@@ -151,5 +235,7 @@
     <a class="btn" th:href="@{/imoveis/{id}/financeiro(id=${imovel.id})}">Voltar para o Financeiro</a>
   </div>
 </main>
+
+<dialog th:replace="~{fragments/layout :: modal-confirmacao}"></dialog>
 </body>
 </html>
