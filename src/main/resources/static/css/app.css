@@ -42,8 +42,9 @@ h1, h2, h3, p { margin: 0; }
 .side-link[aria-disabled="true"] { opacity: 0.45; cursor: default; pointer-events: none; }
 .side-link:focus-visible, .side-btn:focus-visible { outline: 2px solid var(--text-on-sidebar-active); outline-offset: 2px; }
 
-html[data-theme="dark"] .ico-ir-escuro { display: none; }
-html:not([data-theme="dark"]) .ico-ir-claro { display: none; }
+html[data-theme="dark"] .ico-ir-escuro,
+html[data-theme="natal"] .ico-ir-escuro { display: none; }
+html:not([data-theme="dark"]):not([data-theme="natal"]) .ico-ir-claro { display: none; }
 
 .page {
   flex: 1;

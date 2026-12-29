@@ -1,0 +1,79 @@
+/* Home App · tema especial de Natal (easter egg) */
+
+:root[data-theme="natal"] {
+  color-scheme: dark;
+
+  /* superfícies */
+  --bg-page: #0D1914;
+  --bg-card: #162921;
+  --bg-subtle: #1F382D;
+  --bg-sidebar: #6E181E;
+
+  /* texto */
+  --text-primary: #F5F2EB;
+  --text-secondary: #ADC4B8;
+  --text-on-accent: #FFFFFF;
+  --text-on-sidebar: #F5D4D6;
+  --text-on-sidebar-active: #FFF5D6;
+
+  /* bordas */
+  --border: #2A473A;
+  --border-strong: #3E6353;
+
+  /* cor de ação */
+  --accent: #C93838;
+  --accent-hover: #DE4B4B;
+  --accent-tint: #331B1D;
+  --accent-tint-text: #F7D78C;
+  --progress-track: #2A473A;
+  --progress-fill: #E5B85C;
+  --ring-fill: #E5B85C;
+
+  /* status */
+  --ok-bg: #1A3A28;
+  --ok-text: #8FD6A6;
+  --warn-bg: #3D2E12;
+  --warn-text: #F0C46B;
+  --danger-bg: #451B1B;
+  --danger-text: #F29C9C;
+}
+
+/* Detalhes sutis do tema */
+:root[data-theme="natal"] .sidebar {
+  border-right: 1px solid rgba(247, 215, 140, 0.22);
+}
+
+:root[data-theme="natal"] .metrica--total {
+  border: 1px solid rgba(247, 215, 140, 0.35);
+}
+
+/* ---------- Camada de flocos de neve ---------- */
+.neve-camada {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.floco {
+  position: absolute;
+  top: -10vh;
+  color: #FFFFFF;
+  user-select: none;
+  will-change: transform;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+  animation: cair-neve var(--duracao, 10s) linear var(--atraso, 0s) infinite;
+}
+
+@keyframes cair-neve {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--deriva, 24px), 55vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--deriva, 24px) * -0.5), 115vh, 0) rotate(360deg);
+  }
+}
