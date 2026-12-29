@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${titulo} + ' | Home App'">Home App</title>
   <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
-  <link rel="stylesheet" href="/css/componentes.css">
   <link rel="stylesheet" href="/css/theme-azul.css">
   <link rel="stylesheet" href="/css/icons.css">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/componentes.css">
   <link rel="stylesheet" href="/css/contas.css">
   <script src="/js/theme.js"></script>
 </head>
@@ -17,54 +17,55 @@
 <body>
 <nav th:fragment="sidebar(ativo)" class="sidebar" aria-label="Navegação principal">
   <div class="sidebar__logo" aria-hidden="true">
-    <svg class="icon icon-lg"><use href="/img/sprite.svg#i-logo"/></svg>
+    <svg class="icon icon-lg" aria-hidden="true"><use href="/img/sprite.svg#i-logo"/></svg>
   </div>
 
   <a class="side-link" href="#" aria-disabled="true" title="Painel (em breve)">
-    <svg class="icon"><use href="/img/sprite.svg#i-painel"/></svg>
+    <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-painel"/></svg>
     <span class="sr-only">Painel</span>
   </a>
   <a class="side-link" th:href="@{/contas}" th:classappend="${ativo == 'contas'} ? 'is-active'" title="Contas a pagar">
-    <svg class="icon"><use href="/img/sprite.svg#i-contas"/></svg>
+    <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-contas"/></svg>
     <span class="sr-only">Contas a pagar</span>
   </a>
   <a class="side-link" href="#" aria-disabled="true" title="Evolução de obra (em breve)">
-    <svg class="icon"><use href="/img/sprite.svg#i-evolucao"/></svg>
+    <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-evolucao"/></svg>
     <span class="sr-only">Evolução de obra</span>
   </a>
   <a class="side-link" th:href="@{/imoveis}" th:classappend="${ativo == 'imoveis'} ? 'is-active'" title="Imóveis">
-    <svg class="icon"><use href="/img/sprite.svg#i-imovel"/></svg>
+    <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-imovel"/></svg>
     <span class="sr-only">Imóveis</span>
   </a>
   <a class="side-link" th:href="@{/imoveis/novo}" th:classappend="${ativo == 'novo'} ? 'is-active'" title="Novo imóvel">
-    <svg class="icon"><use href="/img/sprite.svg#i-imovel-novo"/></svg>
+    <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-imovel-novo"/></svg>
     <span class="sr-only">Novo imóvel</span>
   </a>
 
   <div class="sidebar__spacer"></div>
 
   <button type="button" id="alternar-tema" class="side-btn" title="Alternar tema">
-    <svg class="icon ico-ir-escuro"><use href="/img/sprite.svg#i-tema-escuro"/></svg>
-    <svg class="icon ico-ir-claro"><use href="/img/sprite.svg#i-tema-claro"/></svg>
+    <svg class="icon ico-ir-escuro" aria-hidden="true"><use href="/img/sprite.svg#i-tema-escuro"/></svg>
+    <svg class="icon ico-ir-claro" aria-hidden="true"><use href="/img/sprite.svg#i-tema-claro"/></svg>
     <span class="sr-only">Alternar tema claro e escuro</span>
   </button>
   <a class="side-link" th:if="${ehAdmin}" th:href="@{/usuarios}"
      th:classappend="${ativo == 'usuarios'} ? 'is-active'" title="Usuários">
-    <svg class="icon"><use href="/img/sprite.svg#i-usuarios"/></svg>
+    <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-usuarios"/></svg>
     <span class="sr-only">Usuários</span>
   </a>
   <a class="side-link" th:href="@{/conta/senha}"
      th:classappend="${ativo == 'conta'} ? 'is-active'" title="Minha conta">
-    <svg class="icon"><use href="/img/sprite.svg#i-usuario"/></svg>
+    <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-usuario"/></svg>
     <span class="sr-only">Minha conta</span>
   </a>
   <form th:action="@{/logout}" method="post">
     <button type="submit" class="side-btn" title="Sair">
-      <svg class="icon"><use href="/img/sprite.svg#i-sair"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-sair"/></svg>
       <span class="sr-only">Sair</span>
     </button>
   </form>
 </nav>
+
 <ol th:fragment="stepper(atual, imovelId)" class="stepper" aria-label="Etapas do cadastro">
   <li class="step" th:classappend="${atual == 1} ? 'is-current'">
     <a th:if="${atual != 1 and imovelId != null}" th:href="@{/imoveis/{id}/editar(id=${imovelId})}">1 Dados</a>
