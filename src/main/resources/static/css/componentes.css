@@ -116,6 +116,26 @@
 }
 .dica-cadastro:empty { display: none; }
 
+/* ---------- Polimento de tabelas, grupos e ícones ---------- */
+.tabela tbody tr { transition: background 120ms ease; }
+.tabela tbody tr:hover td { background: var(--bg-subtle); }
+
+.grupo__cabecalho { padding-bottom: 2px; }
+
+.btn-icone {
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 100ms ease;
+}
+.btn-icone:active { transform: translateY(1px); }
+
+@media (max-width: 720px) {
+  .tabela--cartoes tbody tr:hover td { background: transparent; }
+  .tabela--cartoes tbody tr:hover { background: var(--bg-subtle); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabela tbody tr, .btn-icone { transition: none; }
+}
+
 /* ---------- Celular: cada linha vira um cartão ---------- */
 @media (max-width: 720px) {
   .metricas { grid-template-columns: 1fr 1fr; }
@@ -136,4 +156,182 @@
   .tabela--cartoes td::before { content: attr(data-label); color: var(--text-secondary); font-size: 12px; text-align: left; }
   .tabela--cartoes td.col-acoes { justify-content: flex-end; padding-top: 10px; width: 100%; }
   .tabela--cartoes td.col-acoes::before { content: none; }
+}
+
+/* ---------- Indicadores de progresso (anel + barra) ---------- */
+.progresso-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 20px;
+}
+
+.progresso-anel {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.progresso-anel__svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.progresso-anel__trilha,
+.progresso-anel__valor {
+  fill: none;
+  stroke-width: 4.5;
+}
+.progresso-anel__trilha {
+  stroke: var(--progress-track);
+}
+.progresso-anel__valor {
+  stroke: var(--ring-fill);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--pct, 0));
+  transition: stroke-dashoffset 260ms ease;
+}
+.progresso-anel.is-vazio .progresso-anel__valor {
+  opacity: 0;
+}
+.progresso-anel__texto {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  text-align: center;
+}
+.progresso-anel__texto strong {
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.progresso-anel__texto span {
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.progresso-corpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.progresso-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.progresso-cabecalho h3 {
+  font-size: 14px;
+  font-weight: 500;
+}
+.progresso-cabecalho span {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.progresso-cabecalho strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.progresso-barra {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--progress-track);
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+}
+.progresso-barra__seg {
+  height: 100%;
+  width: calc(var(--pct, 0) * 1%);
+  transition: width 260ms ease;
+}
+.progresso-barra__seg:first-child { border-radius: 999px 0 0 999px; }
+.progresso-barra__seg:last-child { border-radius: 0 999px 999px 0; }
+.progresso-barra__seg:only-child { border-radius: 999px; }
+
+.progresso-cor--regras { background: var(--progress-fill); }
+.progresso-cor--taxa { background: var(--ok-text); }
+.progresso-cor--financiado { background: var(--text-secondary); opacity: 0.45; }
+
+.progresso-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.progresso-legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.progresso-legenda strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.progresso-legenda__cor {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.progresso-nota {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.progresso-nota--ok { color: var(--ok-text); }
+
+@media (max-width: 560px) {
+  .progresso-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .progresso-anel {
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progresso-anel__valor,
+  .progresso-barra__seg {
+    transition: none;
+  }
+}
+
+/* ---------- Hover dos botões de ação dentro de tabelas ---------- */
+.tabela tbody tr:hover .acoes .btn,
+.tabela tbody tr:hover .acoes .btn-icone {
+  background: var(--bg-card);
+}
+
+.tabela .acoes .btn:hover,
+.tabela .acoes .btn-icone:hover {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent-tint-text);
+}
+
+.tabela .acoes form[data-confirm] .btn:hover,
+.tabela .acoes .btn-danger:hover,
+.tabela .acoes .btn-icone--danger:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger-text);
+  color: var(--danger-text);
 }
