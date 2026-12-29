@@ -116,6 +116,26 @@
 }
 .dica-cadastro:empty { display: none; }
 
+/* ---------- Polimento de tabelas, grupos e ícones ---------- */
+.tabela tbody tr { transition: background 120ms ease; }
+.tabela tbody tr:hover td { background: var(--bg-subtle); }
+
+.grupo__cabecalho { padding-bottom: 2px; }
+
+.btn-icone {
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 100ms ease;
+}
+.btn-icone:active { transform: translateY(1px); }
+
+@media (max-width: 720px) {
+  .tabela--cartoes tbody tr:hover td { background: transparent; }
+  .tabela--cartoes tbody tr:hover { background: var(--bg-subtle); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabela tbody tr, .btn-icone { transition: none; }
+}
+
 /* ---------- Celular: cada linha vira um cartão ---------- */
 @media (max-width: 720px) {
   .metricas { grid-template-columns: 1fr 1fr; }

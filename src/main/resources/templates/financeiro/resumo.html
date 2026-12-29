@@ -174,7 +174,10 @@
                     <svg class="icon icon-sm" aria-hidden="true"><use href="/img/sprite.svg#i-editar"/></svg>
                   </a>
                   <form th:action="@{/imoveis/{id}/financeiro/regras/{rid}/excluir(id=${imovel.id}, rid=${r.id})}"
-                        method="post" onsubmit="return confirm('Excluir esta regra?');">
+                        method="post"
+                        data-confirm="Excluir esta regra? Esta ação não pode ser desfeita."
+                        data-confirm-titulo="Excluir regra"
+                        data-confirm-botao="Excluir">
                     <button type="submit" class="btn-icone btn-icone--danger" title="Excluir" aria-label="Excluir regra">
                       <svg class="icon icon-sm" aria-hidden="true"><use href="/img/sprite.svg#i-excluir"/></svg>
                     </button>
@@ -187,10 +190,14 @@
       </div>
     </div>
   </section>
-
   <div class="form-actions">
     <a class="btn" th:href="@{/imoveis}">Voltar para a lista</a>
   </div>
+</main>
+    <dialog th:replace="~{fragments/layout :: modal-confirmacao}"></dialog>
+    </body>
+    </html>
+      </div>
 </main>
 </body>
 </html>

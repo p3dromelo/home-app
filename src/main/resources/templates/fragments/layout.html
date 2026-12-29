@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/css/componentes.css">
   <link rel="stylesheet" href="/css/contas.css">
   <script src="/js/theme.js"></script>
+  <script src="/js/ui.js" defer></script>
 </head>
 
 <body>
@@ -21,46 +22,46 @@
     <svg class="icon icon-lg" aria-hidden="true"><use href="/img/sprite.svg#i-logo"/></svg>
   </div>
 
-  <a class="side-link" href="#" aria-disabled="true" title="Painel (em breve)">
+  <a class="side-link" role="link" aria-disabled="true" data-tooltip="Painel (em breve)">
     <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-painel"/></svg>
-    <span class="sr-only">Painel</span>
+    <span class="sr-only">Painel (em breve)</span>
   </a>
-  <a class="side-link" th:href="@{/contas}" th:classappend="${ativo == 'contas'} ? 'is-active'" title="Contas a pagar">
+  <a class="side-link" th:href="@{/contas}" th:classappend="${ativo == 'contas'} ? 'is-active'" data-tooltip="Contas a pagar">
     <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-contas"/></svg>
     <span class="sr-only">Contas a pagar</span>
   </a>
-  <a class="side-link" href="#" aria-disabled="true" title="Evolução de obra (em breve)">
+  <a class="side-link" role="link" aria-disabled="true" data-tooltip="Evolução de obra (em breve)">
     <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-evolucao"/></svg>
-    <span class="sr-only">Evolução de obra</span>
+    <span class="sr-only">Evolução de obra (em breve)</span>
   </a>
-  <a class="side-link" th:href="@{/imoveis}" th:classappend="${ativo == 'imoveis'} ? 'is-active'" title="Imóveis">
+  <a class="side-link" th:href="@{/imoveis}" th:classappend="${ativo == 'imoveis'} ? 'is-active'" data-tooltip="Imóveis">
     <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-imovel"/></svg>
     <span class="sr-only">Imóveis</span>
   </a>
-  <a class="side-link" th:href="@{/imoveis/novo}" th:classappend="${ativo == 'novo'} ? 'is-active'" title="Novo imóvel">
+  <a class="side-link" th:href="@{/imoveis/novo}" th:classappend="${ativo == 'novo'} ? 'is-active'" data-tooltip="Novo imóvel">
     <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-imovel-novo"/></svg>
     <span class="sr-only">Novo imóvel</span>
   </a>
 
   <div class="sidebar__spacer"></div>
 
-  <button type="button" id="alternar-tema" class="side-btn" title="Alternar tema">
+  <button type="button" id="alternar-tema" class="side-btn" data-tooltip="Alternar tema">
     <svg class="icon ico-ir-escuro" aria-hidden="true"><use href="/img/sprite.svg#i-tema-escuro"/></svg>
     <svg class="icon ico-ir-claro" aria-hidden="true"><use href="/img/sprite.svg#i-tema-claro"/></svg>
     <span class="sr-only">Alternar tema claro e escuro</span>
   </button>
   <a class="side-link" th:if="${ehAdmin}" th:href="@{/usuarios}"
-     th:classappend="${ativo == 'usuarios'} ? 'is-active'" title="Usuários">
+     th:classappend="${ativo == 'usuarios'} ? 'is-active'" data-tooltip="Usuários">
     <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-usuarios"/></svg>
     <span class="sr-only">Usuários</span>
   </a>
   <a class="side-link" th:href="@{/conta/senha}"
-     th:classappend="${ativo == 'conta'} ? 'is-active'" title="Minha conta">
+     th:classappend="${ativo == 'conta'} ? 'is-active'" data-tooltip="Minha conta">
     <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-usuario"/></svg>
     <span class="sr-only">Minha conta</span>
   </a>
   <form th:action="@{/logout}" method="post">
-    <button type="submit" class="side-btn" title="Sair">
+    <button type="submit" class="side-btn" data-tooltip="Sair">
       <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-sair"/></svg>
       <span class="sr-only">Sair</span>
     </button>
@@ -79,5 +80,16 @@
   <li class="step"><span>3 Pagamentos variáveis</span></li>
   <li class="step"><span>4 Fotos</span></li>
 </ol>
+<dialog th:fragment="modal-confirmacao" id="modal-confirmacao" class="modal"
+        aria-labelledby="modal-confirmacao-titulo" aria-describedby="modal-confirmacao-msg">
+  <div class="modal__conteudo">
+    <h2 id="modal-confirmacao-titulo">Confirmar ação</h2>
+    <p id="modal-confirmacao-msg" class="modal__mensagem">Deseja realmente continuar?</p>
+    <div class="modal__acoes">
+      <button type="button" class="btn" data-modal-cancelar>Cancelar</button>
+      <button type="button" class="btn modal__confirmar modal__confirmar--danger" data-modal-confirmar>Confirmar</button>
+    </div>
+  </div>
+</dialog>
 </body>
 </html>
