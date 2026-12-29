@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Financeiro')}"></head>
+<head th:replace="~{fragments/layout :: head('Financeiro')}">
+<title>Financeiro | Home App</title>
+</head>
 <body class="app">
 <nav th:replace="~{fragments/layout :: sidebar('imoveis')}"></nav>
 
@@ -13,7 +15,7 @@
     <div class="acoes">
       <a class="btn" th:href="@{/imoveis/{id}/lancamentos(id=${imovel.id})}">Contas a pagar</a>
       <a class="btn btn-primary" th:href="@{/imoveis/{id}/financeiro/regras/nova(id=${imovel.id})}">
-        <svg class="icon icon-sm"><use href="/img/sprite.svg#i-mais"/></svg>
+        <svg class="icon icon-sm" aria-hidden="true"><use href="/img/sprite.svg#i-mais"/></svg>
         Nova regra
       </a>
     </div>
@@ -124,7 +126,7 @@
     <h2>Regras de pagamento</h2>
 
     <div class="card empty" th:if="${#lists.isEmpty(regras)}">
-      <svg class="icon"><use href="/img/sprite.svg#i-contas"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="/img/sprite.svg#i-contas"/></svg>
       <p>Nenhuma regra cadastrada. Comece pelo ato e pelas mensais.</p>
     </div>
 
@@ -164,12 +166,12 @@
                 <div class="acoes">
                   <a class="btn-icone" title="Editar" aria-label="Editar regra"
                      th:href="@{/imoveis/{id}/financeiro/regras/{rid}/editar(id=${imovel.id}, rid=${r.id})}">
-                    <svg class="icon icon-sm"><use href="/img/sprite.svg#i-editar"/></svg>
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="/img/sprite.svg#i-editar"/></svg>
                   </a>
                   <form th:action="@{/imoveis/{id}/financeiro/regras/{rid}/excluir(id=${imovel.id}, rid=${r.id})}"
                         method="post" onsubmit="return confirm('Excluir esta regra?');">
                     <button type="submit" class="btn-icone btn-icone--danger" title="Excluir" aria-label="Excluir regra">
-                      <svg class="icon icon-sm"><use href="/img/sprite.svg#i-excluir"/></svg>
+                      <svg class="icon icon-sm" aria-hidden="true"><use href="/img/sprite.svg#i-excluir"/></svg>
                     </button>
                   </form>
                 </div>
