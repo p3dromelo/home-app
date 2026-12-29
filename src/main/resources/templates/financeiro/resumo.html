@@ -80,6 +80,87 @@
         <small>Valores fixos do contrato</small>
       </div>
     </div>
+    <div class="card progresso-card"
+         th:if="${imovel.valorTotal != null and imovel.valorTotal.signum() > 0}"
+         th:with="
+           total=${imovel.valorTotal.doubleValue()},
+           regras=${conferencia.totalGeral != null ? conferencia.totalGeral.doubleValue() : 0.0},
+           taxa=${imovel.possuiTaxaEntrega and imovel.valorTaxaEntrega != null ? imovel.valorTaxaEntrega.doubleValue() : 0.0},
+           financiado=${imovel.valorFinanciado != null ? imovel.valorFinanciado.doubleValue() : 0.0},
+           mapeado=${regras + taxa + financiado},
+           base=${mapeado > total ? mapeado : total},
+           pctAnelBruto=${(mapeado * 100.0) / total},
+           pctAnel=${pctAnelBruto > 100.0 ? 100.0 : (pctAnelBruto < 0.0 ? 0.0 : pctAnelBruto)},
+           pctRegras=${(regras * 100.0) / base},
+           pctTaxa=${(taxa * 100.0) / base},
+           pctFinanciado=${(financiado * 100.0) / base},
+           diferenca=${mapeado - total},
+           diferencaAbs=${diferenca < 0 ? -diferenca : diferenca}">
+
+      <div class="progresso-anel"
+           th:classappend="${pctAnel <= 0} ? 'is-vazio'"
+           th:style="'--pct: ' + ${#numbers.formatDecimal(pctAnel, 1, 2, 'POINT')}">
+        <svg class="progresso-anel__svg" viewBox="0 0 44 44" aria-hidden="true">
+          <circle class="progresso-anel__trilha" cx="22" cy="22" r="18" pathLength="100"/>
+          <circle class="progresso-anel__valor" cx="22" cy="22" r="18" pathLength="100"/>
+        </svg>
+        <div class="progresso-anel__texto">
+          <strong th:text="${#numbers.formatInteger(pctAnel, 1)} + '%'">0%</strong>
+          <span>mapeado</span>
+        </div>
+      </div>
+
+      <div class="progresso-corpo">
+        <div class="progresso-cabecalho">
+          <h3>Composição do valor total</h3>
+          <span>
+            <strong th:text="'R$ ' + ${#numbers.formatDecimal(mapeado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+            de
+            <span th:text="'R$ ' + ${#numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+          </span>
+        </div>
+
+        <div class="progresso-barra" aria-hidden="true">
+          <div class="progresso-barra__seg progresso-cor--regras"
+               th:if="${regras > 0}"
+               th:style="'--pct: ' + ${#numbers.formatDecimal(pctRegras, 1, 2, 'POINT')}"></div>
+          <div class="progresso-barra__seg progresso-cor--taxa"
+               th:if="${taxa > 0}"
+               th:style="'--pct: ' + ${#numbers.formatDecimal(pctTaxa, 1, 2, 'POINT')}"></div>
+          <div class="progresso-barra__seg progresso-cor--financiado"
+               th:if="${financiado > 0}"
+               th:style="'--pct: ' + ${#numbers.formatDecimal(pctFinanciado, 1, 2, 'POINT')}"></div>
+        </div>
+
+        <ul class="progresso-legenda">
+          <li>
+            <span class="progresso-legenda__cor progresso-cor--regras" aria-hidden="true"></span>
+            Regras fixas:
+            <strong th:text="'R$ ' + ${#numbers.formatDecimal(regras, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+            <span th:text="'(' + ${#numbers.formatDecimal(pctRegras, 1, 1, 'COMMA')} + '%)'">(0,0%)</span>
+          </li>
+          <li th:if="${taxa > 0}">
+            <span class="progresso-legenda__cor progresso-cor--taxa" aria-hidden="true"></span>
+            Taxa na entrega:
+            <strong th:text="'R$ ' + ${#numbers.formatDecimal(taxa, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+            <span th:text="'(' + ${#numbers.formatDecimal(pctTaxa, 1, 1, 'COMMA')} + '%)'">(0,0%)</span>
+          </li>
+          <li>
+            <span class="progresso-legenda__cor progresso-cor--financiado" aria-hidden="true"></span>
+            Financiamento:
+            <strong th:text="'R$ ' + ${#numbers.formatDecimal(financiado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+            <span th:text="'(' + ${#numbers.formatDecimal(pctFinanciado, 1, 1, 'COMMA')} + '%)'">(0,0%)</span>
+          </li>
+        </ul> 
+        <p class="progresso-nota progresso-nota--ok"
+           th:if="${diferenca >= -0.01 and diferenca <= 0.01}">
+          Composição fecha exatamente com o valor total do cadastro.
+        </p>
+        <p class="progresso-nota"
+           th:if="${diferenca > 0.01}"
+           th:text="'R$ ' + ${#numbers.formatDecimal(diferencaAbs, 1, 'POINT', 2, 'COMMA')} + ' acima da estimativa inicial do cadastro (variação esperada em caso de reajustes).'"></p>
+      </div>
+    </div>
   </section>
 
   <section class="form-block">
