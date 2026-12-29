@@ -96,16 +96,20 @@
           <tr>
             <th>Item</th>
             <th class="col-centro">Cadastro</th>
-            <th class="col-centro">Soma das regras</th>
+            <th class="col-centro">Regras</th>
             <th class="col-centro">Situação</th>
           </tr>
         </thead>
         <tbody>
           <tr th:each="i : ${conferencia.itens}">
-            <td data-label="Item" th:text="${i.rotulo}">Ato</td>
+            <td data-label="Item">
+              <span th:text="${i.rotulo}">Ato</span>
+              <small class="tabela__detalhe" th:if="${i.detalhe != null}"
+                     th:text="'(' + ${i.detalhe} + ')'">(22 meses)</small>
+            </td>
             <td class="col-centro" data-label="Cadastro"
                 th:text="${i.esperado != null ? 'R$ ' + #numbers.formatDecimal(i.esperado, 1, 'POINT', 2, 'COMMA') : '-'}">-</td>
-            <td class="col-centro" data-label="Soma das regras"
+            <td class="col-centro" data-label="Regras"
                 th:text="${'R$ ' + #numbers.formatDecimal(i.encontrado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
             <td class="col-centro" data-label="Situação">
               <span class="badge badge-ok" th:if="${i.situacao == 'OK'}">Confere</span>
@@ -119,6 +123,7 @@
           </tr>
         </tbody>
       </table>
+    </div>
     </div>
   </section>
 

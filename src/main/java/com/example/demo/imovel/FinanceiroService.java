@@ -1,11 +1,16 @@
 package com.example.demo.imovel;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +18,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class FinanceiroService {
+
+    private static final BigDecimal TOLERANCIA_MEDIA = new BigDecimal("0.01");
 
     private final ImovelRepository imovelRepository;
     private final RegraPagamentoRepository regraRepository;
@@ -96,7 +103,6 @@ public class FinanceiroService {
         return mapa;
     }
 
-
     /** Agrupa as regras (já ordenadas por tipo) para exibir cada tipo com o seu subtotal. */
     public List<GrupoRegras> agrupar(List<RegraPagamento> regras) {
         Map<TipoPagamento, GrupoRegras> grupos = new LinkedHashMap<>();
@@ -108,33 +114,51 @@ public class FinanceiroService {
 
     public Conferencia conferir(Imovel imovel, List<RegraPagamento> regras) {
         Conferencia c = new Conferencia();
-        BigDecimal somaAto = BigDecimal.ZERO;
-        BigDecimal somaMensal = BigDecimal.ZERO;
-        BigDecimal somaAnual = BigDecimal.ZERO;
+        Set<YearMonth> mesesMensais = new HashSet<>();
+        Set<Integer> anosAnuais = new HashSet<>();
 
         for (RegraPagamento r : regras) {
             BigDecimal valor = naoNulo(r.getValor());
-            BigDecimal total = valor.multiply(BigDecimal.valueOf(r.getQuantidadeParcelas()));
+            long qtd = r.getQuantidadeParcelas();
+            BigDecimal total = valor.multiply(BigDecimal.valueOf(qtd));
+
             switch (r.getTipo()) {
-                case ATO -> {
-                    somaAto = somaAto.add(valor);
-                    c.somarAto(total);
-                }
+                case ATO -> c.somarAto(total);
                 case MENSAL -> {
-                    somaMensal = somaMensal.add(valor);
                     c.somarMensal(total);
+                    if (r.getDataInicio() != null && qtd > 0) {
+                        YearMonth inicio = YearMonth.from(r.getDataInicio());
+                        for (long i = 0; i < qtd; i++) {
+                            mesesMensais.add(inicio.plusMonths(i));
+                        }
+                    }
                 }
                 case ANUAL -> {
-                    somaAnual = somaAnual.add(valor);
                     c.somarAnual(total);
+                    if (r.getDataInicio() != null && qtd > 0) {
+                        for (long i = 0; i < qtd; i++) {
+                            anosAnuais.add(r.getDataInicio().plusYears(i).getYear());
+                        }
+                    }
                 }
             }
         }
 
+        BigDecimal mediaMensal = calcularMedia(c.getTotalMensal(), mesesMensais.size());
+        BigDecimal mediaAnual = calcularMedia(c.getTotalAnual(), anosAnuais.size());
+
+        BigDecimal totalMensalEsperado = calcularTotalMensalEsperado(imovel);
         BigDecimal anualEsperado = imovel.isPossuiAnuais() ? imovel.getValorAnual() : BigDecimal.ZERO;
-        c.adicionar(item("Ato (total)", imovel.getValorAto(), somaAto));
-        c.adicionar(item("Mensal (por mês)", imovel.getValorMensal(), somaMensal));
-        c.adicionar(item("Anual (por ano)", anualEsperado, somaAnual));
+        BigDecimal totalAnualEsperado = calcularTotalAnualEsperado(imovel);
+
+        String detalheMensal = formatarPeriodo(mesesMensais.size(), "mês", "meses");
+        String detalheAnual = formatarPeriodo(anosAnuais.size(), "ano", "anos");
+
+        c.adicionar(item("Ato (total)", null, imovel.getValorAto(), c.getTotalAto(), BigDecimal.ZERO));
+        c.adicionar(item("Mensal (média/mês)", detalheMensal, imovel.getValorMensal(), mediaMensal, TOLERANCIA_MEDIA));
+        c.adicionar(item("Mensal (total)", detalheMensal, totalMensalEsperado, c.getTotalMensal(), BigDecimal.ZERO));
+        c.adicionar(item("Anual (média/ano)", detalheAnual, anualEsperado, mediaAnual, TOLERANCIA_MEDIA));
+        c.adicionar(item("Anual (total)", detalheAnual, totalAnualEsperado, c.getTotalAnual(), BigDecimal.ZERO));
         return c;
     }
 
@@ -144,19 +168,71 @@ public class FinanceiroService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Regra não encontrada."));
     }
 
-    private static Conferencia.Item item(String rotulo, BigDecimal esperado, BigDecimal encontrado) {
+    private static BigDecimal calcularMedia(BigDecimal total, int competencias) {
+        if (competencias <= 0) {
+            return BigDecimal.ZERO;
+        }
+        return total.divide(BigDecimal.valueOf(competencias), 2, RoundingMode.HALF_UP);
+    }
+
+    private static BigDecimal calcularTotalMensalEsperado(Imovel imovel) {
+        if (imovel.getValorMensal() == null || imovel.getDataAto() == null || imovel.getMensaisAte() == null) {
+            return null;
+        }
+        YearMonth inicio = YearMonth.from(imovel.getDataAto()).plusMonths(1);
+        YearMonth fim = YearMonth.from(imovel.getMensaisAte());
+        if (fim.isBefore(inicio)) {
+            return BigDecimal.ZERO;
+        }
+        long meses = ChronoUnit.MONTHS.between(inicio, fim) + 1;
+        return imovel.getValorMensal().multiply(BigDecimal.valueOf(meses));
+    }
+
+    private static BigDecimal calcularTotalAnualEsperado(Imovel imovel) {
+        if (!imovel.isPossuiAnuais()) {
+            return BigDecimal.ZERO;
+        }
+        if (imovel.getValorAnual() == null || imovel.getDataAto() == null
+                || imovel.getMensaisAte() == null || imovel.getMesAnual() == null) {
+            return null;
+        }
+        int mesAnual = imovel.getMesAnual();
+        if (mesAnual < 1 || mesAnual > 12) {
+            return null;
+        }
+        YearMonth inicio = YearMonth.from(imovel.getDataAto()).plusMonths(1);
+        YearMonth fim = YearMonth.from(imovel.getMensaisAte());
+        if (fim.isBefore(inicio)) {
+            return BigDecimal.ZERO;
+        }
+        long ocorrencias = 0;
+        for (int ano = inicio.getYear(); ano <= fim.getYear(); ano++) {
+            YearMonth competenciaAnual = YearMonth.of(ano, mesAnual);
+            if (!competenciaAnual.isBefore(inicio) && !competenciaAnual.isAfter(fim)) {
+                ocorrencias++;
+            }
+        }
+        return imovel.getValorAnual().multiply(BigDecimal.valueOf(ocorrencias));
+    }
+
+    private static String formatarPeriodo(int quantidade, String singular, String plural) {
+        if (quantidade <= 0) {
+            return null;
+        }
+        return quantidade + " " + (quantidade == 1 ? singular : plural);
+    }
+
+    private static Conferencia.Item item(String rotulo, String detalhe, BigDecimal esperado,
+                                         BigDecimal encontrado, BigDecimal tolerancia) {
         String situacao;
         if (esperado == null) {
             situacao = encontrado.signum() == 0 ? "VAZIO" : "SEM_REFERENCIA";
+        } else if (encontrado.subtract(esperado).abs().compareTo(tolerancia) <= 0) {
+            situacao = "OK";
         } else {
-            int comparacao = encontrado.compareTo(esperado);
-            if (comparacao == 0) {
-                situacao = "OK";
-            } else {
-                situacao = comparacao < 0 ? "FALTA" : "EXCEDE";
-            }
+            situacao = encontrado.compareTo(esperado) < 0 ? "FALTA" : "EXCEDE";
         }
-        return new Conferencia.Item(rotulo, esperado, encontrado, situacao);
+        return new Conferencia.Item(rotulo, detalhe, esperado, encontrado, situacao);
     }
 
     private static BigDecimal naoNulo(BigDecimal v) {

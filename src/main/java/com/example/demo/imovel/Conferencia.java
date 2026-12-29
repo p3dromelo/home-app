@@ -35,18 +35,25 @@ public class Conferencia {
     public static class Item {
 
         private final String rotulo;
+        private final String detalhe;
         private final BigDecimal esperado;
         private final BigDecimal encontrado;
         private final String situacao;
 
         Item(String rotulo, BigDecimal esperado, BigDecimal encontrado, String situacao) {
+            this(rotulo, null, esperado, encontrado, situacao);
+        }
+
+        Item(String rotulo, String detalhe, BigDecimal esperado, BigDecimal encontrado, String situacao) {
             this.rotulo = rotulo;
+            this.detalhe = detalhe;
             this.esperado = esperado;
             this.encontrado = encontrado;
             this.situacao = situacao;
         }
 
         public String getRotulo() { return rotulo; }
+        public String getDetalhe() { return detalhe; }
         public BigDecimal getEsperado() { return esperado; }
         public BigDecimal getEncontrado() { return encontrado; }
         public String getSituacao() { return situacao; }
