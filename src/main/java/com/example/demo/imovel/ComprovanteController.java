@@ -77,8 +77,14 @@ public class ComprovanteController {
     public String excluir(@PathVariable Long imovelId, @PathVariable Long lancamentoId,
                           @PathVariable Long comprovanteId,
                           @RequestParam(defaultValue = "TODOS") String situacao,
-                          @RequestParam(defaultValue = "1") int pagina) {
+                          @RequestParam(defaultValue = "1") int pagina,
+                          @RequestParam(required = false) String origem) {
         comprovanteService.excluir(imovelId, lancamentoId, comprovanteId);
+        if ("pagamento".equals(origem)) {
+            return "redirect:/imoveis/" + imovelId + "/lancamentos/" + lancamentoId
+                    + "/pagamento?situacao=" + filtroSeguro(situacao)
+                    + "&pagina=" + Math.max(1, pagina) + "&excluido";
+        }
         return voltar(imovelId, lancamentoId, situacao, pagina) + "&excluido";
     }
 

@@ -5,9 +5,13 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.Normalizer;
+import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +29,10 @@ public class ComprovanteService {
 
     private static final Logger LOG = LoggerFactory.getLogger(ComprovanteService.class);
     private static final long TAMANHO_MAXIMO = 10L * 1024 * 1024;
+    private static final String[] MESES = {
+        "JAN", "FEV", "MAR", "ABR", "MAI", "JUN",
+        "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"
+    };
 
     private final ComprovanteRepository repository;
     private final LancamentoRepository lancamentoRepository;
@@ -58,23 +66,29 @@ public class ComprovanteService {
         return contagem;
     }
 
-    @Transactional
-    public void anexar(Long imovelId, Long lancamentoId, MultipartFile arquivo, String usuario) {
-        Lancamento lancamento = buscarLancamento(imovelId, lancamentoId);
+    FormatoArquivo validarArquivo(MultipartFile arquivo) {
         if (arquivo == null || arquivo.isEmpty()) {
             throw new IllegalArgumentException("Escolha um arquivo.");
         }
         if (arquivo.getSize() > TAMANHO_MAXIMO) {
             throw new IllegalArgumentException("O arquivo passa de 10 MB.");
         }
-        try {
-            FormatoArquivo formato;
-            try (InputStream entrada = arquivo.getInputStream()) {
-                formato = FormatoArquivo.detectar(entrada.readNBytes(12));
-            }
+        try (InputStream entrada = arquivo.getInputStream()) {
+            FormatoArquivo formato = FormatoArquivo.detectar(entrada.readNBytes(12));
             if (formato == null) {
                 throw new IllegalArgumentException("Envie um arquivo PDF, JPG, PNG ou WEBP.");
             }
+            return formato;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Não foi possível ler o comprovante.", e);
+        }
+    }
+
+    @Transactional
+    public void anexar(Long imovelId, Long lancamentoId, MultipartFile arquivo, String usuario) {
+        Lancamento lancamento = buscarLancamento(imovelId, lancamentoId);
+        FormatoArquivo formato = validarArquivo(arquivo);
+        try {
             // O nome em disco é gerado pelo sistema: o nome enviado nunca vira caminho.
             String nomeArquivo = UUID.randomUUID() + "." + formato.extensao();
             Path destino = pasta.resolve(nomeArquivo);
@@ -83,7 +97,8 @@ public class ComprovanteService {
             try (InputStream entrada = arquivo.getInputStream()) {
                 Files.copy(entrada, destino);
             }
-            repository.save(new Comprovante(lancamento, limparNome(arquivo.getOriginalFilename()),
+            String nomePadronizado = gerarNomeComprovante(lancamento, formato);
+            repository.save(new Comprovante(lancamento, nomePadronizado,
                     nomeArquivo, formato.tipo(), arquivo.getSize(), usuario));
         } catch (IOException e) {
             throw new UncheckedIOException("Não foi possível gravar o comprovante.", e);
@@ -107,6 +122,61 @@ public class ComprovanteService {
         apagarAposConfirmar(pasta.resolve(c.getNomeArquivo()));
     }
 
+    private String gerarNomeComprovante(Lancamento lancamento, FormatoArquivo formato) {
+        String credor = sanitizarTrecho(lancamento.getCredor() != null ? lancamento.getCredor().getNome() : null);
+        String tipo = formatarTipo(lancamento.getTipo());
+        LocalDate referencia = lancamento.getCompetencia() != null
+                ? lancamento.getCompetencia()
+                : lancamento.getDataVencimento();
+        String periodo = referencia != null
+                ? MESES[referencia.getMonthValue() - 1] + "." + referencia.getYear()
+                : "SEM_DATA";
+
+        String base = "comprovante_" + credor + "_" + tipo + "_" + periodo;
+        String extensao = "." + formato.extensao();
+
+        Set<String> existentes = new HashSet<>();
+        for (Comprovante c : repository.findByLancamentoIdOrderByCriadoEmAscIdAsc(lancamento.getId())) {
+            existentes.add(c.getNomeOriginal());
+        }
+
+        String candidato = base + extensao;
+        int sequencia = 2;
+        while (existentes.contains(candidato)) {
+            candidato = base + "_" + sequencia + extensao;
+            sequencia++;
+        }
+        return candidato;
+    }
+
+    private static String formatarTipo(TipoPagamento tipo) {
+        if (tipo == null) {
+            return "Pagamento";
+        }
+        return switch (tipo) {
+            case ATO -> "Ato";
+            case MENSAL -> "Mensal";
+            case ANUAL -> "Anual";
+        };
+    }
+
+    private static String sanitizarTrecho(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return "Sem_Credor";
+        }
+        String semAcentos = Normalizer.normalize(texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "");
+        String limpo = semAcentos.replaceAll("[^A-Za-z0-9]+", "_")
+                .replaceAll("^_+|_+$", "");
+        if (limpo.isEmpty()) {
+            return "Sem_Credor";
+        }
+        if (limpo.length() > 100) {
+            limpo = limpo.substring(0, 100).replaceAll("_+$", "");
+        }
+        return limpo;
+    }
+
     private Lancamento buscarLancamento(Long imovelId, Long lancamentoId) {
         return lancamentoRepository.findByIdAndImovelId(lancamentoId, imovelId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lançamento não encontrado."));
@@ -116,19 +186,6 @@ public class ComprovanteService {
         buscarLancamento(imovelId, lancamentoId);
         return repository.findByIdAndLancamentoId(comprovanteId, lancamentoId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Comprovante não encontrado."));
-    }
-
-    private static String limparNome(String nome) {
-        if (nome == null) {
-            return "comprovante";
-        }
-        String base = nome.substring(Math.max(nome.lastIndexOf('/'), nome.lastIndexOf('\\')) + 1)
-                .replaceAll("\\p{Cntrl}", "")
-                .trim();
-        if (base.isEmpty()) {
-            return "comprovante";
-        }
-        return base.length() > 200 ? base.substring(base.length() - 200) : base;
     }
 
     /** Se a transação falhar, o arquivo já gravado é apagado. */
