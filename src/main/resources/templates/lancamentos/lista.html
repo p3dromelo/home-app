@@ -191,6 +191,11 @@
                 <a class="btn btn-sm"
                    th:href="@{/imoveis/{id}/lancamentos/{lid}/editar(id=${imovel.id}, lid=${l.id}, situacao=${filtro}, pagina=${pagina.numero})}"
                    th:text="${l.pago ? 'Histórico' : 'Alterar'}">Alterar</a>
+                <a class="btn-icone btn-anexo" title="Comprovantes" aria-label="Comprovantes"
+                   th:href="@{/imoveis/{id}/lancamentos/{lid}/comprovantes(id=${imovel.id}, lid=${l.id}, situacao=${filtro}, pagina=${pagina.numero})}">
+                  <svg class="icon icon-sm"><use href="/img/sprite.svg#i-anexo"/></svg>
+                  <small th:if="${anexos.get(l.id) != null}" th:text="${anexos.get(l.id)}">1</small>
+                </a>
                 <a class="btn btn-sm" th:if="${l.pago}"
                    th:href="@{/imoveis/{id}/lancamentos/{lid}/pagamento(id=${imovel.id}, lid=${l.id}, situacao=${filtro}, pagina=${pagina.numero})}">Editar</a>
                 <form th:if="${l.pago}"
